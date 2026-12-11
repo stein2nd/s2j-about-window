@@ -67,3 +67,8 @@ node_modules
 # Cursor / VS Code workspace (local)
 *.code-workspace
 .textlintrc.backup.json
+
+# Editor / agent (local only; shared project rules under .cursor/rules/)
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
