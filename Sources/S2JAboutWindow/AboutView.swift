@@ -75,6 +75,17 @@ import SwiftUI
             .padding()
             .frame(minWidth: minimumContentWidth, minHeight: 500)
             .background(backgroundColor)
+            #if os(iOS)
+            // ネストした .sheet は iOS シミュレーターで SpringBoard / PosterBoard が落ちることがあるため push にする。
+            .navigationDestination(item: $presentedLegalKind) { kind in
+                LegalTextDocumentScene(
+                    kind: kind,
+                    resourceName: resourceName(for: kind),
+                    resourceBundle: resourceBundle,
+                    showsCloseToolbar: false
+                )
+            }
+            #else
             .sheet(item: $presentedLegalKind) { kind in
                 LegalTextDocumentSheet(
                     kind: kind,
@@ -82,6 +93,7 @@ import SwiftUI
                     resourceBundle: resourceBundle
                 )
             }
+            #endif
         }
 
         private var minimumContentWidth: CGFloat {

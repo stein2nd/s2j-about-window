@@ -50,41 +50,40 @@ import SwiftUI
         }
     }
 
-    /// About から開くリーガル文書シート (ロードは表示時)。
+    /// License / Acknowledgements の本文 (シートまたは navigation push)。
     @available(macOS 15.0, iOS 18.0, *)
-    struct LegalTextDocumentSheet: View {
+    struct LegalTextDocumentScene: View {
         let kind: LegalTextKind
         let resourceName: String
         let resourceBundle: Bundle
+        /// macOS シートでは閉じるボタンを表示。iOS の push では戻るボタンに任せ false。
+        let showsCloseToolbar: Bool
 
         @Environment(\.dismiss) private var dismiss
         @State private var loadResult: LegalTextLoadResult?
 
         var body: some View {
-            NavigationStack {
-                Group {
-                    if let loadResult {
-                        documentBody(for: loadResult)
-                    } else {
-                        ProgressView()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
+            Group {
+                if let loadResult {
+                    documentBody(for: loadResult)
+                } else {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .navigationTitle(sheetTitle)
-                #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                #endif
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button(closeLabel) {
-                                dismiss()
-                            }
+            }
+            .navigationTitle(sceneTitle)
+            #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                if showsCloseToolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(closeLabel) {
+                            dismiss()
                         }
                     }
+                }
             }
-            #if os(macOS)
-            .frame(minWidth: 520, minHeight: 560)
-            #endif
             .task(id: taskIdentity) {
                 loadResult = LegalTextLoader.load(
                     bundle: resourceBundle,
@@ -109,7 +108,7 @@ import SwiftUI
             }
         }
 
-        private var sheetTitle: String {
+        private var sceneTitle: String {
             switch kind {
             case .license:
                 NSLocalizedString(
@@ -132,6 +131,28 @@ import SwiftUI
                 bundle: Bundle.resourceBundle,
                 comment: "Close button"
             )
+        }
+    }
+
+    /// macOS 向けリーガル文書シート。
+    @available(macOS 15.0, iOS 18.0, *)
+    struct LegalTextDocumentSheet: View {
+        let kind: LegalTextKind
+        let resourceName: String
+        let resourceBundle: Bundle
+
+        var body: some View {
+            NavigationStack {
+                LegalTextDocumentScene(
+                    kind: kind,
+                    resourceName: resourceName,
+                    resourceBundle: resourceBundle,
+                    showsCloseToolbar: true
+                )
+            }
+            #if os(macOS)
+            .frame(minWidth: 520, minHeight: 560)
+            #endif
         }
     }
 #endif
