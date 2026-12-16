@@ -34,12 +34,12 @@ Preview Content/        # リポジトリ直下 (SPM 配布外)。`AboutPreview.
 | --- | --- |
 | **AboutWindow.swift** | macOS 専用。`NSWindow` の生成・表示・閉じる、`NSHostingController` で `AboutView` をホスト、`NSWindowDelegate` でライフサイクル管理。 |
 | **AboutHeaderOptions.swift** | 共通。About ヘッダーの opt-in 設定 (`style`、`showBuildNumber`、`primaryLink` 等)。 |
-| **AboutView.swift** | 共通。`AboutViewModel` を `@StateObject` で保持。`headerOptions` で縦積み / classic 横レイアウト、ビルド番号、プライマリリンク、下段縦積みフォールバック。iOS は `horizontalSizeClass == .compact` で classic を縦にフォールバック。 |
+| **AboutView.swift** | 共通。`AboutViewModel` を `@StateObject` で保持。`headerOptions` で縦積み / classic 横レイアウト、ビルド番号、プライマリリンク、下段縦積みフォールバック。iOS は `horizontalSizeClass == .compact` で classic を縦にフォールバック。License / Acknowledgements は **macOS `.sheet`**、**iOS `navigationDestination` push** (v3.0.17)。 |
 | **AboutViewModel.swift** | 共通。`content` / `contentType` / `effectiveContentType`、`appName` / `version` / `copyright`、`Bundle` エクステンション、`loadDefaultContent()`。 |
 | **MarkdownView.swift** | 共通。[Textual](https://github.com/gonzalezreal/textual) `StructuredText`。About は `.default`、バンドル Acknowledgements `.md` は `.legalDocument` コンテキストで `.gitHub` + `overflowMode(.wrap)`。`ScrollView` + `.textual.textSelection(.enabled)`。 |
 | **AboutContentView.swift** | 共通。`AboutView` 本文。公開 `AboutContentType` と `AboutContentFormat` で Markdown / JSON / RTF を表示 (`.automatic` は推定)。 |
 | **Extensions.swift** | iPadOS 専用。`View` エクステンションで `aboutSheet` / `aboutPopover` を提供。`aboutSheet` はエクステンション内で `.sheet` を直接付与し、シート本体は private `aboutSheetNavigationChrome(isPresented:about:)` (`NavigationView` + `about` クロージャの `AboutView` + iOS 閉じるボタン。SwiftLint 引数上限に対応 v3.0.9)。`aboutPopover` は `.popover` + 400×500で `AboutView` を表示。 |
-| **LegalTextView.swift** | 共通。プレーン長文の等幅スクロール表示。`LegalTextDocumentSheet` が About からのシートを担当し、Acknowledgements `.md` は `MarkdownView` に委譲。 |
+| **LegalTextView.swift** | 共通。プレーン長文の `LegalTextView`。internal の `LegalTextDocumentScene` (本文 + タイトル) と `LegalTextDocumentSheet` (macOS シート)。Acknowledgements `.md` は `MarkdownView` に委譲。 |
 | **LegalTextLoader.swift** | 共通。`LegalTextKind` / `LegalTextContent` とバンドルリソース探索。I/O アダプタ。 |
 | **PreviewContent.swift** | `#if DEBUG` のみ。`AboutView_Previews` / `MarkdownView_Previews` から利用。Periphery は `.periphery.yml` で Preview を保持。 |
 

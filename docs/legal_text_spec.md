@@ -59,7 +59,10 @@ UI 語彙は [UX_VOCABULARY.md](https://github.com/stein2nd/xcode-common-specs/b
 * **責務分離**: ファイル I/O はアダプタ (`LegalTextLoader`)。プレーン長文は `LegalTextView`、Acknowledgements `.md` は `MarkdownView`。About へのボタン配置は `AboutView`。
 * **MVVM**: 既存の [architecture.md](./architecture.md) に従い、`AboutViewModel` はメタデータ、About 本文文字列、`contentType` のみ。シートの `isPresented` とロード結果は `AboutView` の `@State` で持つ (ViewModel を肥大化しない)。
 * **1ファイル1型**: `LegalTextView.swift`、`LegalTextLoader.swift` (短い場合は loader を View ファイルに `internal` 同居可。公開は View / Loader / 型のみ)。
-* **プラットフォーム**: macOS / iOS とも長文は **`.sheet`** ([UX_VOCABULARY](https://github.com/stein2nd/xcode-common-specs/blob/main/docs/UX_VOCABULARY.md))。macOS `AboutWindow` (`NSHostingController`) 上も同じ。`minWidth` / `minHeight` で macOS のシートを広めにする。**補助 `NSWindow` は Backlog** ([SPEC.md](./SPEC.md) §11)。
+* **プラットフォーム (提示方法)**:
+  * **macOS**: License / Acknowledgements は **`.sheet`** (`LegalTextDocumentSheet`)。`AboutWindow` (`NSHostingController`) 上も同じ。`minWidth` / `minHeight` でシートを広めにする。
+  * **iOS / iPadOS**: About 本体は従来どおり `aboutSheet` の **`.sheet`** (ViewInspector 制約は [architecture.md](./architecture.md))。その **中** で License / Acknowledgements を **ネスト `.sheet` にしない** — `AboutView` の **`navigationDestination(item:)` で push** (`LegalTextDocumentScene`)。`NavigationStack` / `NavigationView` 上の About で、シミュレーター不安定化 (PosterBoard 等) を避ける (3.0.17)。
+  * **補助 `NSWindow` は Backlog** ([SPEC.md](./SPEC.md) §11)。
 
 ## 4. 公開 API `{@legal_text_spec:s4}`
 
@@ -89,7 +92,7 @@ public struct LegalTextView: View {
 ```
 
 公開型名: `LegalTextView` / `LegalTextContent` / `LegalTextKind` / `LegalTextLoader` / `LegalTextLoadResult`。  
-シートのタイトルは `LegalTextDocumentSheet` (internal) が `navigationTitle` で付与。Acknowledgements の `.md` 表示分岐には `LegalTextLoader.usesMarkdownRendering(kind:result:)` を使用。
+internal: **`LegalTextDocumentScene`** (本文 + `navigationTitle` + 条件付き Close)、**`LegalTextDocumentSheet`** (macOS 用 `NavigationStack` ラッパー + シート寸法)。Acknowledgements の `.md` 表示分岐には `LegalTextLoader.usesMarkdownRendering(kind:result:)` を使用。
 
 ### 4.2. 読み込み (アダプタ) `{@legal_text_spec:s4-2}`
 
@@ -143,9 +146,12 @@ flowchart TD
     A --> E{acknowledgementsResourceName != nil?}
     E -->|Yes| F[Acknowledgements ボタン]
     E -->|No| G[非表示]
-    C --> H[シート: LegalTextView または MarkdownView]
+    C --> H[表示: LegalTextView または MarkdownView]
     F --> H
-    H --> I[LegalTextLoader.load on sheet .task]
+    H --> I[LegalTextLoader.load on .task]
+    H --> J{platform}
+    J -->|macOS| K[.sheet + LegalTextDocumentSheet]
+    J -->|iOS| L[navigationDestination push + LegalTextDocumentScene]
 ```
 
 ボタン配置: About 本文 (`AboutContentView` / 従来は Markdown 相当) の **下**、著作権表示の上または下 (macOS About パネルに近い **フッター行**)。複数ボタンは `HStack` で **中央寄せ**。
@@ -159,24 +165,24 @@ flowchart TD
 | 分岐 | **License**: 常に `LegalTextView` (等幅プレーン)。**Acknowledgements**: ロードしたリソースの拡張子が `md` (大小無視) なら `MarkdownView`、それ以外は `LegalTextView` |
 | `LegalTextView` レイアウト | `ScrollView` + `Text`、leading そろえ、`padding`、`.font(.system(.body, design: .monospaced))` |
 | 選択 | `.textSelection(.enabled)` |
-| Viewport | シート内で縦スクロール必須。末尾まで到達可能 (UI_VIEWPORT) |
+| Viewport | 表示先 (macOS シート / iOS push 画面) 内で縦スクロール必須。末尾まで到達可能 (UI_VIEWPORT) |
 | macOS シート寸法 | `minWidth` / `minHeight` を About より大きめに (例: 520×560。実装時に調整) |
 | 状態「本文」 | `plainText` を表示 (または Acknowledgements `.md` で `MarkdownView`) |
 | 状態「空」 | ローカライズ済みプレースホルダ (例: ファイルはあるが0バイト) |
 | 状態「エラー」 | ローカライズ済みメッセージ + 再試行は **Could** (初版は Close のみ) |
 
-### 5.2. シート chrome `{@legal_text_spec:s5-2}`
+### 5.2. 表示 chrome (シート / push) `{@legal_text_spec:s5-2}`
 
-macOS:
+**macOS** (`LegalTextDocumentSheet`):
 
-* シート上も **Close** をツールバーに配置 (`About.Close`)
-* ウィンドウタイトルバーはシート標準
+* `.sheet` + `NavigationStack` 内の `LegalTextDocumentScene`
+* トレーリング **Close** (`About.Close`、`showsCloseToolbar: true`)
+* シート `minWidth` / `minHeight` (例: 520×560)
 
-iOS / iPadOS (`aboutSheet` と同型):
+**iOS / iPadOS** (`aboutSheet` 内の `AboutView`):
 
-* `NavigationStack` または既存の `NavigationView`
-* タイトル: kind に応じたローカライズ
-* トレーリング: **Close** (既存キー `About.Close`)
+* About シート chrome: 既存の `aboutSheetNavigationChrome` (`NavigationView` + About タイトル + **Close** でシートを閉じる)
+* License / Acknowledgements: **`navigationDestination` で push** した `LegalTextDocumentScene` (`showsCloseToolbar: false`)。タイトルは kind のローカライズ、**戻る** はシステム Back (ネスト `.sheet` は使わない)
 
 ### 5.3. ローカライズキー (追加案) `{@legal_text_spec:s5-3}`
 
@@ -221,7 +227,7 @@ onot 等が生成する **GFM 表**・見出し・コードフェンス付きラ
 | **1** | `LegalTextLoader` + `LegalTextView` + ローカライズ + **Swift Testing** (ローダー) | ✅ 完了 — シート単体で GPL プレーンテキストを表示 |
 | **2** | `AboutView` フッターボタン、引数配線、`AboutWindow` / `aboutSheet` / `aboutPopover`、Acknowledgements `.md` → `MarkdownView` (Textual `.gitHub`)、README 制限明記 | ✅ 完了 — Issue #17の Must / Should 条件 (ホスト実機確認含む) |
 
-**3.0.x 追記**: Acknowledgements 内のフェンス付き長文は `MarkdownView` の `overflowMode(.wrap)` で折り返し (3.0.1)。
+**3.0.x 追記**: Acknowledgements 内のフェンス付き長文は `MarkdownView` の `overflowMode(.wrap)` で折り返し (3.0.1)。iOS の License / Acknowledgements はネスト `.sheet` から **`navigationDestination` push** に変更 (3.0.17)。
 
 **Backlog**: macOS 補助 `NSWindow` による License 表示。`LegalTextView` 専用の SnapshotTesting (About 全体は `AboutViewSnapshotTests` でカバー済み)。XCTest → Swift Testing の既存テスト全面移行 (別 Issue)。
 

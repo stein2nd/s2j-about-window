@@ -2,6 +2,18 @@
 
 ## unreleased
 
+## 3.0.17 - 2026-12-16
+
+### Fixed
+
+* iOS — About から License / Acknowledgements を **ネスト `.sheet`** ではなく **`navigationDestination` で push** 表示 (`LegalTextDocumentScene` / `AboutView`)。`NavigationStack` 上の About で PosterBoard 等が不安定になる事象を回避。macOS は従来どおり `.sheet`
+
+### Changed
+
+* `docs/legal_text_spec.md` §3 / §4〜5、`docs/architecture.md`、`docs/SPEC.md`、`docs/status.md`、`about_header_panel_spec.md`、`README.md` — 上記の表示分岐を反映
+* `README.md` — `Package.swift` 依存例を `from: "3.0.17"`
+* `package.json` / `package-lock.json`: **3.0.17**
+
 ## 3.0.16 - 2026-12-16
 
 ### Added

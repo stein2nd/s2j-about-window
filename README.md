@@ -74,7 +74,7 @@ Add the following to your `Package.swift` file.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.0.16")
+    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.0.17")
 ]
 ```
 
@@ -126,10 +126,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 ```
 
 <!-- 
-Add `LICENSE` (or `LICENSE.txt`) to the application target's **Copy Bundle Resources**. A **License…** button will appear in the “About” section, and you can view the full text offline in a sheet.
+Add `LICENSE` (or `LICENSE.txt`) to the application target's **Copy Bundle Resources**. An **License…** button will appear in the “About” section, allowing users to view the full text offline. **macOS** uses a sheet, while **iOS** (`aboutSheet`, etc.) uses a **navigation push** rather than a nested sheet (for details, see [docs/legal_text_spec.md](docs/legal_text_spec.md) §5.2).
  -->
 
-アプリケーションターゲットの **Copy Bundle Resources** に `LICENSE` (または `LICENSE.txt`) を追加します。About に **License…** ボタンが表示され、シートで全文をオフライン閲覧できます。
+アプリケーションターゲットの **Copy Bundle Resources** に `LICENSE` (または `LICENSE.txt`) を追加します。About に **License…** ボタンが表示され、全文をオフライン閲覧できます。**macOS** はシート、**iOS** (`aboutSheet` 等) はネストシートではなく **navigation push** です (詳細 [docs/legal_text_spec.md](docs/legal_text_spec.md) §5.2)。
 
 ```swift
 AboutView(

@@ -133,7 +133,7 @@ public init(
 └─────────────────────────────────────────────────────┘
 ```
 
-* License / Acknowledgements の配置・シート挙動は [legal_text_spec.md](./legal_text_spec.md) を変更しない。
+* License / Acknowledgements の **フッター配置** は本仕様の範囲。**表示遷移** (macOS: シート / iOS: push) は [legal_text_spec.md](./legal_text_spec.md) §5.2に従う。
 
 ---
 

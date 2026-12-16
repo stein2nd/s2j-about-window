@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | パッケージ | [s2j-about-window](https://github.com/stein2nd/s2j-about-window) (Swift Package) |
-| リリース (npm / ドキュメント基準) | **3.0.16** |
+| リリース (npm / ドキュメント基準) | **3.0.17** |
 | SPM 最小 OS | [overview.md](./overview.md) (Package.swift 準拠) |
 | 主依存 (Markdown) | [Textual](https://github.com/gonzalezreal/textual) 0.5.0+ |
 
@@ -105,7 +105,7 @@
 正本: [legal_text_spec.md](./legal_text_spec.md)、Issue [#17](https://github.com/stein2nd/s2j-about-window/issues/17)
 
 * [x] `LegalTextLoader` / `LegalTextLoadResult`
-* [x] `LegalTextView` と About フッター連携
+* [x] `LegalTextView` と About フッター連携 (iOS: License / Acknowledgements は push、macOS: sheet — [legal_text_spec.md](./legal_text_spec.md) §5.2)
 * [x] リーガル Markdown — Textual `.gitHub` + `overflowMode(.wrap)` (v3.0.1)
 * [x] `LegalTextLoaderTests` (Swift Testing)
 * [x] ホスト実証 (例: Cozy Brew — Acknowledgements 表・長文表示)

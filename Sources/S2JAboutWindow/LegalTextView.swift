@@ -75,22 +75,22 @@ import SwiftUI
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar {
-                if showsCloseToolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(closeLabel) {
-                            dismiss()
+                .toolbar {
+                    if showsCloseToolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(closeLabel) {
+                                dismiss()
+                            }
                         }
                     }
                 }
-            }
-            .task(id: taskIdentity) {
-                loadResult = LegalTextLoader.load(
-                    bundle: resourceBundle,
-                    resourceName: resourceName,
-                    kind: kind
-                )
-            }
+                .task(id: taskIdentity) {
+                    loadResult = LegalTextLoader.load(
+                        bundle: resourceBundle,
+                        resourceName: resourceName,
+                        kind: kind
+                    )
+                }
         }
 
         private var taskIdentity: String {

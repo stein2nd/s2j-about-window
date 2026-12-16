@@ -470,7 +470,7 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
     * `ScrollView` + `.textual.textSelection(.enabled)`。
     * Xcode Preview 対応 (`MarkdownView_Previews` — `PreviewContent.markdown(named: "MarkdownPreview")`)
   * **LegalTextLoader.swift** / **LegalTextView.swift**:
-    * ホスト `Bundle` から License / Acknowledgements を読み込み、シートで表示 (プレーンまたは `MarkdownView`)。
+    * ホスト `Bundle` から License / Acknowledgements を読み込み表示 (プレーンまたは `MarkdownView`)。**macOS**: `.sheet`。**iOS**: `AboutView` 上で `navigationDestination` push (ネスト `.sheet` なし。v3.0.17)。
     * 詳細: [legal_text_spec.md](./legal_text_spec.md)。
   * **Extensions.swift**:
     * iPadOS 向け `aboutSheet()` / `aboutPopover()` 拡張機能。
