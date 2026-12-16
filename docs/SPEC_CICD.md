@@ -406,9 +406,29 @@
 | `npm run lint:swiftformat` | SwiftFormat lint |
 | `npm run lint:periphery` | Periphery (`retain_swift_ui_previews: true` で `PreviewProvider` / `PreviewContent` を保持) |
 | `npm run lint:swift` | 上記を直列実行 |
+| `npm run lint:build` | `SampleApp` スキームで **Debug 相当** のビルド確認 (Xcode デフォルトの DerivedData、`CODE_SIGNING_ALLOWED=NO`) |
+| `npm run analyze:swift` | `SampleApp` の静的解析 (`xcodebuild analyze`) |
+| `npm run build:release` | `scripts/build-release.sh` — `S2JAboutWindow-macOS` を **Release** で `build/DerivedData` に出力 |
+| `npm run build:release:clean` | 上記の前に `build/DerivedData` を削除 (フル Release。SPM checkouts の掃除を含む) |
 | `swift test` | macOS: XCTest + Snapshot (`AboutViewSnapshotTests`)。参照画像の更新は初回失敗後に `__Snapshots__/` をコミット |
 
 **iOS テスト** (`test-ios` ジョブ): `xcodegen` 後に `xcodebuild test` でテストバンドルを実行。`project.yml` の `S2JAboutWindowTests-iOS` は ViewInspector に依存し、`AboutSheetInspectorTests` を含む。スナップショット (`AboutViewSnapshotTests`) は macOS の `swift test` のみ (iOS ターゲットからソース除外)。ライブラリ側は `aboutSheet` を View 直下 `.sheet` で実装し、ViewInspector が sheet を走査できる構造を維持する (v3.0.7)。
+
+### 3.10. ローカル Release ビルド (XcodeGen Framework) `{@spec_cicd:s3-10}`
+
+配布の正本は SPM (`swift build -c release` → `.build/release/`、§5.1) です。XcodeGen プロジェクト向けに、ホストアプリ取り込み前や [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) の `ack:generate` と **DerivedData の置き場をそろえたい** 場合の経路です。
+
+| 項目 | 内容 |
+| --- | --- |
+| スクリプト | `scripts/build-release.sh` (`npm run build:release` / `build:release:clean`) |
+| スキーム | `S2JAboutWindow-macOS` |
+| 構成 | `Release` |
+| DerivedData | デフォルト `build/DerivedData` (環境変数 `DERIVED_DATA` で上書き可。`.gitignore` の `build/` に含む) |
+| 成果物 | `build/DerivedData/Build/Products/Release/S2JAboutWindow.framework` |
+| 署名 | `CODE_SIGNING_ALLOWED=NO` (`lint:build` と同様) |
+| 前処理 | `project.yml` があるとき `xcodegen generate` |
+
+`lint:build` は **SampleApp** の手早いビルド確認、`build:release` は **Framework の Release** と **リポジトリ内 DerivedData** の組み合わせです。日常のコミット前は `lint:swift` / `test:local` を優先し、`build:release:clean` はタグ前・リリース検証向けとします。
 
 ## 4. テスト・カバレッジ `{@spec_cicd:s4}`
 

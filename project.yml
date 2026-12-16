@@ -1,4 +1,6 @@
 name: s2j-about-window
+attributes:
+  LastUpgradeCheck: 2630
 options:
   bundleIdPrefix: com.s2j
   deploymentTarget:
@@ -10,6 +12,12 @@ options:
   tabWidth: 4
   xcodeVersion: "26.3"
   projectFormat: xcode16_3
+  # Project > Info > Configurations の command-line builds 既定 (xcodegen 再生成で Debug に戻らないようにする)
+  defaultConfig: Release
+
+configs:
+  Debug: debug
+  Release: release
 
 packages:
   Textual:

@@ -26,7 +26,7 @@
 | 1 | **後方互換** | デフォルトは現行 `vertical`。classic は opt-in。 |
 | 2 | **Short Description** | Markdown 本文で継続 (ヘッダーに押し込まない)。 |
 | 3 | **ビルド番号** | `CFBundleVersion` を括弧付きで版行に併記 (opt-in)。 |
-| 4 | **外部リンク** | License / Ack とは別に `primaryLink` 1本 (DigiDNA サイト相当)。 |
+| 4 | **外部リンク** | License / Acknowledgements とは別に `primaryLink` 1本 (DigiDNA サイト相当)。 |
 | 5 | **実装場所** | `s2j-about-window` 本体。CozyBrew は pin と `CozyBrewAbout` のみ変更。 |
 | 6 | **下段ボタン折り返し** | 狭いときは縦積みフォールバック ([§8 #1](../docs/about_header_panel_spec.md))。 |
 | 7 | **`primaryLink` 本数** | 初版1本。複数は Markdown に任せる (§8 #2)。 |

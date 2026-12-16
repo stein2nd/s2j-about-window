@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | パッケージ | [s2j-about-window](https://github.com/stein2nd/s2j-about-window) (Swift Package) |
-| リリース (npm / ドキュメント基準) | **3.0.15** |
+| リリース (npm / ドキュメント基準) | **3.0.16** |
 | SPM 最小 OS | [overview.md](./overview.md) (Package.swift 準拠) |
 | 主依存 (Markdown) | [Textual](https://github.com/gonzalezreal/textual) 0.5.0+ |
 
@@ -157,7 +157,7 @@
 * [x] ビルド番号表示 (`showBuildNumber`、`CFBundleVersion`、任意上書き) — フェーズ1
 * [x] `classicHorizontal` レイアウトと `iconSideLength` (vertical: 64 / classic: 128) — フェーズ2
 * [x] `primaryLink`、accessory 画像、`supportIdentifier` — フェーズ3 (AHP-05〜07)
-* [x] 下段 License / Ack / `primaryLink` の狭幅 **縦積み** フォールバック (§8 #1)
+* [x] 下段 License / Acknowledgements / `primaryLink` の狭幅 **縦積み** フォールバック (§8 #1)
 * [x] iOS: iPad で横余裕時は classic 可、iPhone 等は `.vertical` (§8 #3)
 * [x] macOS: host が `AboutWindow` / `showAboutWindow` の初期サイズ等を調整可能 (§8 #4)
 * [x] アクセシビリティ: メタ行の VoiceOver 読み上げ、各コントロールのラベル (AHP-09、AHP-NF-02)
@@ -212,6 +212,7 @@
 | 手段 | コマンド / 場所 |
 | --- | --- |
 | ローカル (macOS + 任意 iOS) | `npm run test:local` / `./scripts/test-local.sh` |
+| Release (XcodeGen Framework) | `npm run build:release` / `build:release:clean` ([SPEC_CICD.md](./SPEC_CICD.md) §3.10) |
 | CI | GitHub Actions `Swift Test`、`Lint Docs` |
 | ドキュメント lint | `npm run lint:docs` |
 | 見出しタグ付与 | `npm run docs:heading-tags` |

@@ -60,8 +60,8 @@ macOS の **クラシック About パネル** に近い情報密度とレイア�
 | AHP-04 | **Should** | `iconSideLength: CGFloat?` でアイコン辺長を指定できる。未指定時はスタイルごとのデフォルト (vertical: 64、classic: 128)。 |
 | AHP-05 | **Could** | `supportIdentifier: String?` をヘッダーに1行表示 (ラベルはローカライズ、例: `UUID:` / 汎用 `Identifier:`)。 |
 | AHP-06 | **Could** | `headerAccessoryImageName: String?` + `accessoryBundle: Bundle` で、アイコン下またはメタ列内に画像を表示。 |
-| AHP-07 | **Should** | `primaryLink: (title: String, url: URL)?` で下段 (License / Ack と同列) に **1本** のリンクボタンを左寄せまたは HStack 先頭に配置できる。複数リンクは **初版では Markdown 本文に任せる** (§8 #2)。 |
-| AHP-07b | **Should** | 下段 (License / Ack / `primaryLink`) が横幅に収まらないとき、**縦積みレイアウト** にフォールバックする (§8 #1)。 |
+| AHP-07 | **Should** | `primaryLink: (title: String, url: URL)?` で下段 (License / Acknowledgements と同列) に **1本** のリンクボタンを左寄せまたは HStack 先頭に配置できる。複数リンクは **初版では Markdown 本文に任せる** (§8 #2)。 |
+| AHP-07b | **Should** | 下段 (License / Acknowledgements / `primaryLink`) が横幅に収まらないとき、**縦積みレイアウト** にフォールバックする (§8 #1)。 |
 | AHP-08 | **Must** | `aboutSheet` / `aboutPopover` / macOS `AboutWindow` 経由でも **同じヘッダーオプション** を渡せる (既存 Legal 引数と直交)。 |
 | AHP-08b | **Should** | iOS: **iPhone 等の狭いシート** ではヘッダーは `.vertical` (縦積み)。**iPad で横に余裕がある場合** は `classicHorizontal` を許可 (§8 #3)。 |
 | AHP-09 | **Must** | アクセシビリティ: アイコン、バージョン、著作権、UUID、各ボタンに `accessibilityLabel` を付与。 |

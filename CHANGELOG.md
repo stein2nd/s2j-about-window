@@ -2,6 +2,20 @@
 
 ## unreleased
 
+## 3.0.16 - 2026-12-16
+
+### Added
+
+* `scripts/build-release.sh` — `S2JAboutWindow-macOS` の **Release** Framework を `build/DerivedData` にビルド (Cozy Brew の `install-applications.sh --build-only` 同型)
+* `package.json` — `build:release` / `build:release:clean`
+
+### Changed
+
+* `project.yml` — `defaultConfig: Release`、明示的 `configs`、`LastUpgradeCheck` (xcodegen 再生成後も command-line デフォルト構成を維持)
+* `docs/SPEC_CICD.md` §3.9〜3.10、`docs/SPEC.md`、`docs/status.md` — Release ビルド手順と `lint:build` との役割分担
+* `README.md` — Development「Building and Testing」を拡充、`Package.swift` 依存例を `from: "3.0.16"`
+* `package.json` / `package-lock.json`: **3.0.16**、`@s2j/docs-linter` **^1.0.40**
+
 ## 3.0.15 - 2026-11-26
 
 ### Fixed

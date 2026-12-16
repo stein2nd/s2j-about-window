@@ -274,7 +274,8 @@
 │　├─ swift-test.yml (✅100% 実装完了)
 │　└─ update-snapshots.yml  # macOS 参照 PNG 記録 (`workflow_dispatch`、macos-26)
 ├┬─ scripts/  # スクリプト
-│└─ test-local.sh  # ローカル・テスト実行スクリプト (✅100% 実装完了 - 統合版、汎用的)
+│├─ test-local.sh  # ローカル・テスト実行スクリプト (✅100% 実装完了 - 統合版、汎用的)
+│└─ build-release.sh  # Release Framework を build/DerivedData にビルド (`npm run build:release`)
 ├── SampleApp.swift  # エントリー・ポイント
 ├── Package.swift  # Swift Package 定義 (Textual 依存、macOS 15 / iOS 18) (✅100% 実装完了)
 ├── project.yml  # XcodeGen 設定ファイル (✅100% 実装完了)
