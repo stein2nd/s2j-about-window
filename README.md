@@ -27,7 +27,7 @@ S2J About Window は、macOS および iPadOS アプリケーション向けの�
 * **Bundled License / Acknowledgments**: `licenseResourceName` / `acknowledgementsResourceName`; `.md` files use `MarkdownView` (GFM tables and code wrapping)
 * **Localization**: English and Japanese (`Localizable.strings`; default `AboutDefault.md`)
 * **Dark Mode**: Adapts to the system background color
-* **Quality**: XCTest / Swift Testing, macOS snapshots, and ViewInspector for iOS (`aboutSheet`). CI: GitHub Actions `Swift Test` / `Lint Docs`
+* **Quality**: XCTest / Swift Testing, macOS snapshots, and ViewInspector for iOS (`aboutSheet`). CI: GitHub Actions `Lint Docs` / `Swift Quality` / `Swift Test` (see PNG: `Record UI Snapshots`)
  -->
 
 * **クロス・プラットフォーム**: macOS v15.0+ / iOS v18.0+。macOS は `AboutWindow` (`NSWindow`)、iPadOS は `aboutSheet` / `aboutPopover`
@@ -36,7 +36,7 @@ S2J About Window は、macOS および iPadOS アプリケーション向けの�
 * **バンドル License / Acknowledgements**: `licenseResourceName` / `acknowledgementsResourceName`、`.md` は `MarkdownView` (GFM 表・コード折り返し)
 * **ローカライズ**: 英語・日本語 (`Localizable.strings`、デフォルト `AboutDefault.md`)
 * **ダークモード**: システム背景色に追従
-* **品質**: XCTest / Swift Testing、macOS スナップショット、iOS は ViewInspector (`aboutSheet`)。CI: GitHub Actions `Swift Test` / `Lint Docs`
+* **品質**: XCTest / Swift Testing、macOS スナップショット、iOS は ViewInspector (`aboutSheet`)。CI: GitHub Actions `Lint Docs` / `Swift Quality` / `Swift Test` (参照 PNG: `Record UI Snapshots`)
 
 ## License
 
@@ -74,7 +74,7 @@ Add the following to your `Package.swift` file.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.0.17")
+    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.0.18")
 ]
 ```
 
@@ -129,7 +129,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 Add `LICENSE` (or `LICENSE.txt`) to the application target's **Copy Bundle Resources**. An **License…** button will appear in the “About” section, allowing users to view the full text offline. **macOS** uses a sheet, while **iOS** (`aboutSheet`, etc.) uses a **navigation push** rather than a nested sheet (for details, see [docs/legal_text_spec.md](docs/legal_text_spec.md) §5.2).
  -->
 
-アプリケーションターゲットの **Copy Bundle Resources** に `LICENSE` (または `LICENSE.txt`) を追加します。About に **License…** ボタンが表示され、全文をオフライン閲覧できます。**macOS** はシート、**iOS** (`aboutSheet` 等) はネストシートではなく **navigation push** です (詳細 [docs/legal_text_spec.md](docs/legal_text_spec.md) §5.2)。
+アプリケーション・ターゲットの **Copy Bundle Resources** に `LICENSE` (または `LICENSE.txt`) を追加します。About に **License…** ボタンが表示され、全文をオフライン閲覧できます。**macOS** はシート、**iOS** (`aboutSheet` 等) はネストシートではなく **navigation push** です (詳細 [docs/legal_text_spec.md](docs/legal_text_spec.md) §5.2)。
 
 ```swift
 AboutView(
@@ -220,16 +220,16 @@ This is **bold** and *italic* text.
 ```
 
 <!-- 
-`MarkdownView` renders using [Textual](https://github.com/gonzalezreal/textual) `StructuredText`. The main text uses `.default`, while the bundled **Acknowledgements** (`.md`) uses GitHub-style formatting (**GFM tables**, fenced code, and line breaks in long `` ```text ``).
+`MarkdownView` renders using [Textual](https://github.com/gonzalezreal/textual) `StructuredText`. The main body uses `.default`, while the bundled **Acknowledgements** (`.md`) uses GitHub-style formatting (**GFM tables**, fenced code, and line breaks in long `` ```text ``).
 
-**Deprecated:** Remote images (`![](https://...)`) in the Acknowledgements, which are intended for offline use — Textual may attempt to fetch them over the network. We recommend using text-only links within the application bundle.
+**Deprecated:** Remote images (`![](https://...)`) in Acknowledgements intended for offline use — Textual may attempt to fetch them over the network. We recommend using text-only notifications within application bundles.
 
 **Not supported or deprecated:** Mermaid and other diagramming DSLs, embedded HTML, and any content intended for web rendering.
  -->
 
 `MarkdownView` は [Textual](https://github.com/gonzalezreal/textual) の `StructuredText` でレンダリングします。About 本文は `.default`、バンドル **Acknowledgements** (`.md`) は GitHub 風スタイル (**GFM 表**、フェンス付きコード、長い `` ```text `` の折り返し) です。
 
-**非推奨:** オフライン想定の Acknowledgements でのリモート画像 (`![](https://...)`) — Textual がネットワーク経由でそれらを取得しようとする可能性があります。アプリケーションバンドル内では、テキストのみの通知の使用を推奨します。
+**非推奨:** オフライン想定の Acknowledgements でのリモート画像 (`![](https://...)`) — Textual がネットワーク経由でそれらを取得しようとする可能性があります。アプリケーション・バンドル内では、テキストのみの通知の使用を推奨します。
 
 **非対応・非推奨:** mermaid その他の図形 DSL、埋め込み HTML、および任意の Web レンダリングを目的としたコンテンツ。
 
@@ -429,16 +429,16 @@ swift test --enable-code-coverage
 ```
 
 <!-- 
-See the snapshot reference. PNGs are recorded in [`update-snapshots`](.github/workflows/update-snapshots.yml) for **macos-26**. To re-record them, consider setting `SNAPSHOT_TESTING_RECORD=all`.
+See the snapshot reference. PNGs are recorded by [`record-ui-snapshots`](.github/workflows/record-ui-snapshots.yml) in **macos-26** (job `record-macos`). For local re-recording, consider setting `SNAPSHOT_TESTING_RECORD=all`.
  -->
 
-スナップショット参照 PNG は **macos-26** の [`update-snapshots`](.github/workflows/update-snapshots.yml) で記録します。再記録は `SNAPSHOT_TESTING_RECORD=all` を検討してください。
+スナップショット参照 PNG は **macos-26** の [`record-ui-snapshots`](.github/workflows/record-ui-snapshots.yml) (ジョブ `record-macos`) で記録します。ローカル再記録は `SNAPSHOT_TESTING_RECORD=all` を検討してください。
 
 <!-- 
-Quality gate (recommended before committing):
+Quality Gate (Recommended before committing. Same command as `lint-docs` / `lint-swift` in CI):
  -->
 
-品質ゲート (コミット前推奨):
+品質ゲート (コミット前推奨。CI の `lint-docs` / `lint-swift` と同コマンド):
 
 ```zsh
 npm run lint:docs    # Markdown
@@ -698,6 +698,11 @@ npm run build:release
 npm run build:release:clean
 # Examples of Deliverables:
 #   build/DerivedData/Build/Products/Release/S2JAboutWindow.framework
+
+# SPM dependencies (ncu-style; see docs/SPEC_CICD.md §3.11)
+npm run swift:ncu
+npm run swift:ncu:update
+npm run swift:install
 ```
 
 <!-- 

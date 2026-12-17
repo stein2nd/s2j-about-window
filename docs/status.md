@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | パッケージ | [s2j-about-window](https://github.com/stein2nd/s2j-about-window) (Swift Package) |
-| リリース (npm / ドキュメント基準) | **3.0.17** |
+| リリース (npm / ドキュメント基準) | **3.0.18** |
 | SPM 最小 OS | [overview.md](./overview.md) (Package.swift 準拠) |
 | 主依存 (Markdown) | [Textual](https://github.com/gonzalezreal/textual) 0.5.0+ |
 
@@ -21,7 +21,7 @@
 
 ## 非目標 `{@status:s-h003}`
 
-* 機能仕様・ API 契約の正文 (→ [SPEC.md](./SPEC.md)、[README.md](../README.md))。
+* 機能仕様、API 契約の正文 (→ [SPEC.md](./SPEC.md)、[README.md](../README.md))。
 * リリース履歴の全文 (→ [CHANGELOG.md](../CHANGELOG.md))。
 * Issue 単位の検討ログ (→ [docs_mod/status.md](../docs_mod/status.md) など)。
 
@@ -48,7 +48,7 @@
 | リソース・ローカライズ | 100% | en / ja |
 | UI/UX | 100% | ダークモード、アイコン |
 | バンドルリーガル表示 | 100% | 2.0.13〜3.0.1、ホスト実証済み |
-| CI/CD | 100% | `swift-test.yml`、`docs-lint.yml` |
+| CI/CD | 100% | `docs-lint.yml`、`swift-quality.yml`、`swift-test.yml`、`record-ui-snapshots.yml` |
 | 開発体験 (Xcode Preview) | 100% | `Preview Content/`、`PreviewContent.swift` |
 | コンテンツ形式 (JSON/RTF) | 100% | Markdown + JSON 整形 / RTF 表示 (`AboutContentView`) |
 | テスト・品質保証 | 85% | XCTest + Snapshot + Swift Testing (iOS: ViewInspector) |
@@ -65,7 +65,7 @@
 | コア About (Must) | 実装済み | 100 | [§コア](#status-core) (8/8) |
 | バンドル License / Acknowledgements | 実装済み | 100 | [§リーガル](#status-legal) (5/5) |
 | プラットフォーム・ローカライズ | 実装済み | 100 | [§プラットフォーム](#status-platform) (4/4) |
-| CI ・ユニットテスト | 実装済み | 100 | [§CI・単体](#status-quality-unit) (6/6) |
+| CI、ユニットテスト | 実装済み | 100 | [§CI・単体](#status-quality-unit) (6/6) |
 | Snapshot / UI テスト | 実装済み | 100 | [§Snapshot と UI](#status-quality-ui) (2/2) |
 | コンテンツ形式 (Should) | 実装済み | 100 | [§Should コンテンツ](#status-should-content) (4/4) |
 | 開発体験 (Preview 等) | 実装済み | 100 | [§開発体験](#status-devx) (1/1) |
@@ -84,7 +84,7 @@
 * [x] [specs.md](./specs.md) 索引とクイック参照
 * [x] [SPEC.md](./SPEC.md) / [architecture.md](./architecture.md) / [legal_text_spec.md](./legal_text_spec.md) が v3.0.x 実装と同期
 * [x] [docs/status.md](./status.md) による実装状況の入口
-* [x] GitHub Actions `Lint Docs` (`docs-lint.yml`)
+* [x] GitHub Actions `Lint Docs` (`docs-lint.yml`)、`Swift Quality` (`swift-quality.yml` / `lint-swift`)
 * [x] 見出しタグ規約 v0.1と `npm run docs:heading-tags`
 
 ### コア About (Must) `{@status:s-about-must}`
@@ -92,11 +92,11 @@
 正本: [SPEC.md](./SPEC.md) §2・§4
 
 * [x] macOS `AboutWindow` (`NSWindow` + 公開 API)
-* [x] 共通 `AboutView` / `AboutViewModel` (メタデータ・ `AboutContentView` 本文・ `contentType`)
+* [x] 共通 `AboutView` / `AboutViewModel` (メタデータ、`AboutContentView` 本文、`contentType`)
 * [x] `MarkdownView` (Textual `StructuredText`、About `.default`)
 * [x] iPadOS `aboutSheet` / `aboutPopover` ([architecture.md](./architecture.md))
 * [x] リソース `AboutDefault.md` と `Bundle.module` 読み込み
-* [x] ダークモード・アプリアイコン (プラットフォーム別)
+* [x] ダークモード、アプリケーションアイコン (プラットフォーム別)
 * [x] `Package.swift` — Textual 依存、最小 OS ([overview.md](./overview.md))
 * [x] 公開 API、使用例 ([README.md](../README.md) §6)
 
@@ -121,7 +121,7 @@
 
 正本: [SPEC_CICD.md](./SPEC_CICD.md)
 
-* [x] Workflow `Swift Test` (macOS + iOS 直列)
+* [x] Workflow `Lint Docs` / `Swift Quality` / `Swift Test` (`test-macos` + `test-ios` 並列) / `Record UI Snapshots` (`record-macos`、`workflow_dispatch`)
 * [x] `./scripts/test-local.sh` / `npm run test:local`
 * [x] `AboutViewTests` (XCTest)
 * [x] `LegalTextLoaderTests` + フィクスチャ `FixtureAcknowledgements.md`
@@ -132,7 +132,7 @@
 
 正本: [SPEC.md](./SPEC.md) §11.0、`Package.swift` / `project.yml` (テスト依存のみ)
 
-* [x] SnapshotTesting 統合と About 画面のスナップショット (`AboutViewSnapshotTests`、`__Snapshots__/AboutViewSnapshotTests/*.png` 2件、macOS は `NSHostingView`。参照記録: `update-snapshots` / macos-26、比較: `test-macos`。ローカル `swift test` は `XCTSkip`)
+* [x] SnapshotTesting 統合と About 画面のスナップショット (`AboutViewSnapshotTests`、`__Snapshots__/AboutViewSnapshotTests/*.png` 2件、macOS は `NSHostingView`。参照記録: `record-ui-snapshots` / `record-macos` (macos-26)、比較: `test-macos`。ローカル `swift test` は `XCTSkip`)
 * [x] iPadOS `.sheet` の UI 検証 (`AboutSheetInspectorTests` + ViewInspector — `aboutSheet` は View 直下 `.sheet`、`inspect().color().sheet()`。`test-ios` / `project.yml` の `S2JAboutWindowTests-iOS`。ローカル macOS `swift test` では未実行)
 
 ### Should コンテンツ形式 {#status-should-content} `{@status:s-should-status-should-content}`
@@ -213,9 +213,11 @@
 | --- | --- |
 | ローカル (macOS + 任意 iOS) | `npm run test:local` / `./scripts/test-local.sh` |
 | Release (XcodeGen Framework) | `npm run build:release` / `build:release:clean` ([SPEC_CICD.md](./SPEC_CICD.md) §3.10) |
-| CI | GitHub Actions `Swift Test`、`Lint Docs` |
+| CI | GitHub Actions `Lint Docs`、`Swift Quality`、`Swift Test` (参照 PNG 再記録は `Record UI Snapshots`) |
+| Swift 静的解析 | `npm run lint:swift` (CI `lint-swift` と同一) |
 | ドキュメント lint | `npm run lint:docs` |
 | 見出しタグ付与 | `npm run docs:heading-tags` |
+| SPM 依存 (ncu 相当) | `npm run swift:ncu` / `swift:ncu:update` / `swift:install` ([SPEC_CICD.md](./SPEC_CICD.md) §3.11) |
 
 ## 関連 `{@status:s-h021}`
 

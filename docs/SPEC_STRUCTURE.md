@@ -45,7 +45,7 @@ Swift アプリケーションでも、「何を明文化するか」はドメ�
 | **存在理由・スコープ** | プロジェクトの目的、対象ユーザー、共通 SPEC への参照 | 方針変更時に overview だけ更新すればよい |
 | **公開 API の契約** | 型・引数・戻り値・挙動の要約 | ライブラリの場合、利用者と AI の両方が「契約」を一ヵ所で参照できる |
 | **ドメインルール** | 数式・ビジネスルール・フォーマット仕様 (例: Markdown の扱い、フォールバック) | 実装・テストが「その spec に従っているか」で検証しやすい |
-| **コード構造と責務** | モジュール/ファイル/クラスごとの責務、MVVM 等の方針 | 新機能を「どこに書くか」の判断が AI ・人間ともにしやすい |
+| **コード構造と責務** | モジュール/ファイル/クラスごとの責務、MVVM 等の方針 | 新機能を「どこに書くか」の判断が AI、人間ともにしやすい |
 | **プラットフォーム別挙動** | macOS / iPadOS で何が違うか、`#if os` の意図 | プラットフォーム固有の変更が1ファイルにまとまる |
 | **データ・リソース定義** | ローカライズキー一覧、リソースの置き場所・上書き可能性 | 翻訳・リソース追加時に参照する単一の情報源になる |
 | **CI/CD** | すでに `SPEC_CICD.md` のように分離済みならそのまま | ビルド・テスト・デプロイの話題がメイン SPEC から分離される |
@@ -83,7 +83,7 @@ Swift アプリケーションでも、「何を明文化するか」はドメ�
 | **docs/overview.md** | 存在理由、スコープ、最小 OS、共通 SPEC への参照。 | 外部 COMMON_SPEC |
 | **docs/architecture.md** | MVVM、ディレクトリ構成、ファイル責務、`#if os` 方針、テスト配置。 | `legal_text_spec.md` |
 | **docs/legal_text_spec.md** | バンドル License / Acknowledgements (API、UI、Textual との境界)。 | `architecture.md`、`README.md` Markdown 節 |
-| **docs/SPEC_CICD.md** | GitHub Actions、ローカル `test-local.sh`、カバレッジ、Docs Lint。 | `.github/workflows/`、`package.json` |
+| **docs/SPEC_CICD.md** | GitHub Actions (4ワークフロー)、ローカル `test-local.sh` / `lint:swift` / `swift:ncu*`、カバレッジ。 | `.github/workflows/`、`package.json`、`scripts/swift-deps.sh` |
 | **docs/SPEC.md** | 要件 (Must/Should)、個別要件、使用方法、実装状況サマリ、Backlog、品質評価、Appendix。 | §2・§4に API、ローカライズ、プラットフォーム差の記述が残る |
 | **docs/SPEC_STRUCTURE.md** | 仕様細分化の方針 (本ドキュメント)。 | — |
 | **docs/status.md** | 実装状況の入口 (スナップショット・短期 Backlog)。 | `SPEC.md` §10・§11 |

@@ -11,7 +11,7 @@ import XCTest
 @MainActor
 final class AboutViewSnapshotTests: XCTestCase {
     #if os(macOS)
-        /// 参照 PNG は macos-26 CI で記録 (`update-snapshots` ワークフロー)。
+        /// 参照 PNG は macos-26 CI で記録 (`record-ui-snapshots` / `record-macos`)。
         private static let imageSnapshot = Snapshotting<NSView, NSImage>.image(
             precision: 0.99,
             perceptualPrecision: 0.98

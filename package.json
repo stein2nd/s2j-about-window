@@ -1,6 +1,6 @@
 {
   "name": "s2j-about-window",
-  "version": "3.0.17",
+  "version": "3.0.18",
   "description": "Using SwiftUI, reimplementing the AppKit-based \"About Window\".",
   "type": "module",
   "author": "Koutarou ISHIKAWA",
@@ -44,7 +44,11 @@
     "analyze:swift": "xcodegen generate && xcodebuild analyze -project s2j-about-window.xcodeproj -scheme SampleApp -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO",
 
     "test:local": "./scripts/test-local.sh",
-    "test:local:iOSfull": "./scripts/test-local.sh --ios-device \"iPad Pro\" --ios-version \"17.0\" --enable-xcode-project --xcodegen-auto-install"
+    "test:local:iOSfull": "./scripts/test-local.sh --ios-device \"iPad Pro\" --ios-version \"17.0\" --enable-xcode-project --xcodegen-auto-install",
+
+    "swift:ncu": "./scripts/swift-deps.sh check",
+    "swift:ncu:update": "./scripts/swift-deps.sh update",
+    "swift:install": "./scripts/swift-deps.sh install"
   },
   "devDependencies": {
     "@s2j/docs-linter": "^1.0.40"

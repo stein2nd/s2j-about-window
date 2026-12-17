@@ -1,4 +1,4 @@
-name: Update Snapshots
+name: Record UI Snapshots
 
 on:
   workflow_dispatch:
@@ -55,6 +55,6 @@ jobs:
       - name: Upload reference PNGs
         uses: actions/upload-artifact@v6
         with:
-          name: snapshot-references
+          name: ui-snapshot-references
           path: Tests/S2JAboutWindowTests/__Snapshots__/
           if-no-files-found: error

@@ -61,7 +61,7 @@ Preview Content/        # リポジトリ直下 (SPM 配布外)。`AboutPreview.
     * `AboutContentFormatTests.swift` (Swift Testing: `AboutContentType` / JSON / RTF)。
     * テストリソース: `Resources/` (`FixtureLicense*.txt`、`FixtureAcknowledgements.md` など)。
 * Snapshot / UI テスト:
-    * `AboutViewSnapshotTests.swift` — [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing)。macOS: `NSHostingView` + `.image(precision: 0.98)`。参照 PNG は `__Snapshots__/AboutViewSnapshotTests/` (3件、`classicHorizontal` 含む)。CI `test-macos` (`CI=true`) で比較、記録は `update-snapshots` (macos-26)。
+    * `AboutViewSnapshotTests.swift` — [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing)。macOS: `NSHostingView` + `.image(precision: 0.98)`。参照 PNG は `__Snapshots__/AboutViewSnapshotTests/` (3件、`classicHorizontal` 含む)。CI `test-macos` (`CI=true`) で比較、記録は `record-ui-snapshots` / `record-macos` (macos-26)。
     * `AboutSheetInspectorTests.swift` — `#if os(iOS)`。ホスト `Color.clear.aboutSheet(...)` に対し `inspect().color().sheet()` → `find(AboutView.self)` (`test-ios` / XcodeGen `S2JAboutWindowTests-iOS`)。カスタム `ViewModifier` 内の `.sheet` は ViewInspector で検出されない。
     * テスト依存 (`swift-snapshot-testing` 1.18+、`ViewInspector` 0.10+): `Package.swift` の `S2JAboutWindowTests` と、`project.yml` のプラットフォーム別テストターゲット (macOS: Snapshot、iOS: ViewInspector。iOS ターゲットは `AboutViewSnapshotTests` / `__Snapshots__` をコンパイル対象から除外)。
 * Xcode Preview:
@@ -78,7 +78,7 @@ Swift Package 本体 (`Sources/`) に加え、`npm run xcode:generate` が `proj
 | `SampleApp.swift` | macOS の最小デモ。Canvas 以外の手動確認。 |
 | `Preview Content/` | SPM 配布外。Canvas 用 Markdown。 |
 
-**署名方針 (シミュレーター運用)**: `DEVELOPMENT_TEAM` をリポジトリに載せない。Xcode の Signing で自動オフ、Team なし、**Don't Code Sign** は想定どおり。iOS テストはスキーム **`S2JAboutWindow-iOS`** と **iOS Simulator**、macOS は **`swift test`** または `S2JAboutWindow-macOS` / `SampleApp`。**配布署名はホストアプリ** (Cozy Brew 等) が担う。S2J シリーズの [s2j-source-list](https://github.com/stein2nd/s2j-source-list) も `project.yml` 上は同型 (`S2JSourceList-iOS` / `Tests-iOS` に `CODE_SIGNING_ALLOWED: NO`)。
+**署名方針 (シミュレーター運用)**: `DEVELOPMENT_TEAM` をリポジトリに載せない。Xcode の Signing で自動オフ、Team なし、**Don't Code Sign** は想定どおり。iOS テストはスキーム **`S2JAboutWindow-iOS`** と **iOS Simulator**、macOS は **`swift test`** または `S2JAboutWindow-macOS` / `SampleApp`。**配布署名はホスト・アプリケーション** (Cozy Brew 等) が担う。S2J シリーズの [s2j-source-list](https://github.com/stein2nd/s2j-source-list) も `project.yml` 上は同型 (`S2JSourceList-iOS` / `Tests-iOS` に `CODE_SIGNING_ALLOWED: NO`)。
 
 詳細: [SPEC.md](./SPEC.md) §4.3、[SPEC_CICD.md](./SPEC_CICD.md) §3.7。
 

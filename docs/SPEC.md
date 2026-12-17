@@ -225,7 +225,7 @@
 * ダークモード対応は、必須です。
 * 本プロジェクトは、「Swift Package Manager」によって、Universal Binary 形式の Swift Package ツールとして他アプリケーション (以後、ホスト・アプリケーションと呼称) に組み込まれます。
 * ホスト・アプリケーションからは、下記のいずれかによって呼び出され、「About ウィンドウ」として表示します。
-    * 「メニューバー > このアプリケーションについて」のクリック (✅実装済み - ホストアプリケーション側で `AboutWindow().showAboutWindow()` を呼び出し)
+    * 「メニューバー > このアプリケーションについて」のクリック (✅実装済み - ホスト・アプリケーション側で `AboutWindow().showAboutWindow()` を呼び出し)
     * キー・コンビネーション (command I) のプレス (✅実装済み - ホスト・アプリケーション側で実装)
     * 「アプリケーション情報を表示」ボタンのクリック (✅実装済み - ホスト・アプリケーション側で実装)
 * 「About ウィンドウ」としての表示情報は、下記のとおりです。
@@ -270,12 +270,14 @@
 ├── .textlintrc.json  # textlint 設定 (Swift ドキュメント向けプリセット)
 ├┬─ .github/  # CI/CD
 │└┬─ workflows/
-│　├─ docs-lint.yml  # Markdown lint (npm)
-│　├─ swift-test.yml (✅100% 実装完了)
-│　└─ update-snapshots.yml  # macOS 参照 PNG 記録 (`workflow_dispatch`、macos-26)
+│　├─ docs-lint.yml  # Markdown lint (`lint-docs`) (✅)
+│　├─ swift-quality.yml  # SwiftLint / SwiftFormat / Periphery (`lint-swift`) (✅)
+│　├─ swift-test.yml  # `test-macos` / `test-ios` (✅)
+│　└─ record-ui-snapshots.yml  # macOS 参照 PNG 記録 (`record-macos`、`workflow_dispatch`、macos-26) (✅)
 ├┬─ scripts/  # スクリプト
 │├─ test-local.sh  # ローカル・テスト実行スクリプト (✅100% 実装完了 - 統合版、汎用的)
-│└─ build-release.sh  # Release Framework を build/DerivedData にビルド (`npm run build:release`)
+│├─ build-release.sh  # Release Framework を build/DerivedData にビルド (`npm run build:release`)
+│└─ swift-deps.sh  # SPM 依存 ncu 相当 (`swift:ncu` / `swift:ncu:update` / `swift:install`) — [SPEC_CICD.md](./SPEC_CICD.md) §3.11
 ├── SampleApp.swift  # エントリー・ポイント
 ├── Package.swift  # Swift Package 定義 (Textual 依存、macOS 15 / iOS 18) (✅100% 実装完了)
 ├── project.yml  # XcodeGen 設定ファイル (✅100% 実装完了)
@@ -327,12 +329,12 @@
     * `S2JAboutWindow-macOS`: macOS 専用スキーム (macOS ターゲットのみ)
     * `S2JAboutWindow-iOS`: iOS 専用スキーム (iOS ターゲットのみ)
   * **開発用 Xcode プロジェクト (署名・シミュレーター)**:
-    * 配布の正本は **SPM** (`Package.swift`)。`project.yml` は Canvas、`ViewInspector` / スナップショット、`SampleApp` 用で、**ホストアプリへの組込みを想定しない**。
+    * 配布の正本は **SPM** (`Package.swift`)。`project.yml` は Canvas、`ViewInspector` / スナップショット、`SampleApp` 用で、**ホスト・アプリケーションへの組込みを想定しない**。
     * ローカル、CI のデフォルトは **シミュレーター/My Mac** でのビルド・テスト。`project.yml` に `DEVELOPMENT_TEAM` は書かない ([s2j-source-list](https://github.com/stein2nd/s2j-source-list) の `project.yml` と同型)。
     * iOS フレームワーク、iOS テストは `CODE_SIGNING_ALLOWED: NO` (実機配布、Archive 向けではない)。
     * `PRODUCT_BUNDLE_IDENTIFIER` はプラットフォーム別 (`…-macOS` / `…-iOS`、テストも同様)。同一 ID を macOS、iOS で共有すると、Xcode の Signing タブが **macOS** 側に寄って表示されることがある (開発用 `.xcodeproj` のみ。SPM 製品の Bundle ID には影響しない)。
     * macOS ターゲットも Team 未設定のため、Xcode Signing は **Don't Code Sign** に見えるのが正常。CI、`npm run lint:build` は `CODE_SIGNING_ALLOWED=NO` でビルド ([SPEC_CICD.md](./SPEC_CICD.md))。
-    * `SampleApp` は `CODE_SIGN_STYLE: Automatic` のみ (Team なし)。macOS 上の手動確認用。**実機インストール・署名付き Archive はホストアプリ側** の責務。
+    * `SampleApp` は `CODE_SIGN_STYLE: Automatic` のみ (Team なし)。macOS 上の手動確認用。**実機インストール・署名付き Archive はホスト・アプリケーション側** の責務。
 * `AboutWindow.swift` : macOS 向け NSWindow 管理、showAboutWindow/closeWindow API、NSWindowDelegate 実装 (✅100% 実装完了)
 * `AboutView.swift` : SwiftUI ビュー、アプリケーション・アイコン表示、アプリケーション情報表示、MarkdownView 統合 (✅100% 実装完了)
 * `AboutViewModel.swift` : ViewModel、`content` / `contentType` / `effectiveContentType`、メタデータ、Bundle 拡張 (✅100% 実装完了)
@@ -406,7 +408,7 @@ aboutWindow.showAboutWindow(
 **実装状況**: ✅ **基本完了** — XCTest / Swift Testing / Snapshot (macOS) / ViewInspector (iOS) を実装。`LegalTextView` 専用 Snapshot と `NSWindow` 全体は Backlog。
 
 **UI テスト環境**:
-* macOS: `AboutViewSnapshotTests` が `NSHostingView` 経由で `AboutView` / `MarkdownView` を画像比較 (`perceptualPrecision: 0.98`)。参照 PNG は **macos-26** の `update-snapshots` ワークフローで記録 (SnapshotTesting の「参照 OS と一致」推奨に従う)。CI (`CI=true`) では `record: .never`。
+* macOS: `AboutViewSnapshotTests` が `NSHostingView` 経由で `AboutView` / `MarkdownView` を画像比較 (`perceptualPrecision: 0.98`)。参照 PNG は **macos-26** の `record-ui-snapshots` ワークフロー (`record-macos`) で記録 (SnapshotTesting の「参照 OS と一致」推奨に従う)。CI (`CI=true`) では `record: .never`。
 * ローカル `swift test` (macOS): スナップショット2件は OS 差分のため **XCTSkip** (`FORCE_SNAPSHOT_TESTS=1` で強制実行)。`AboutSheetInspectorTests` は `#if os(iOS)` のためコンパイルのみ。
 * iPadOS: `AboutSheetInspectorTests` が ViewInspector で `aboutSheet` 内の `AboutView` を検証 (CI `test-ios` / `project.yml` の `S2JAboutWindowTests-iOS`。スナップショットソースは iOS ターゲットから除外)。
 * **ViewInspector 実装制約 (v3.0.7)**: `aboutSheet` はカスタム `ViewModifier` 内の `.sheet` にしない。ViewInspector はホストビュー・チェーン上のネイティブ `.sheet` のみ検出する (`inspect().color().sheet()`)。未対応時は `Host does not have 'sheet' modifier` で失敗する。
@@ -426,11 +428,13 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
 * Swift Package のビルド成果物 (バイナリ / XCFramework) は Git 管理対象外です。
 * Universal Binary 化は SwiftPM のビルドフェーズで自動処理されます。
 * リリース用ビルドは GitHub Actions の CI ワークフローで生成し、Artifacts として管理します。
-* 本プロジェクトでは、以下の GitHub Actions ワークフローを導入します。
-  * `docs-lint.yml`: Markdown ドキュメントの表記揺れ検出 (`npm run lint:docs`) (✅100% 実装完了・テスト成功)
-  * `swift-test.yml`: Swift Package のユニットテスト (macOS / iOS) およびリリースビルド (✅100% 実装完了・テスト成功)
+* 本プロジェクトでは、S2J ライブラリ共通の **4ワークフロー** を導入します ([SPEC_CICD.md](./SPEC_CICD.md) §1.3)。
+  * `docs-lint.yml` — `lint-docs` / `npm run lint:docs` (✅)
+  * `swift-quality.yml` — `lint-swift` / `npm run lint:swift` (`version-check` なし) (✅)
+  * `swift-test.yml` — `test-macos` / `test-ios`、release ビルド・スナップショット比較 (✅)
+  * `record-ui-snapshots.yml` — `record-macos`、参照 PNG 記録 (`workflow_dispatch`) (✅)
 
-**実装状況**: ✅ **完全実装済み・テスト成功** - CI/CD ワークフローとローカルテスト・スクリプトの実装完了、GitHub Actions「Swift Test」ワークフローと「Docs Linter」ワークフローが正常に動作し、すべてのテストとチェックが成功
+**実装状況**: ✅ **完全実装済み・テスト成功** — 上記4本と `scripts/test-local.sh`。品質ゲートは Docs Lint + Swift Quality + Swift Test
 
 ## 10. 実装状況サマリー `{@spec:s10}`
 
@@ -570,9 +574,9 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
   * macOS での動作は完全に実装済み。
   * iPadOS での動作も完全に実装済み (プラットフォーム固有 API を適切に使用)。
 * プラットフォーム対応は、100% 実装完了 (macOS と iPadOS の両方で完全実装)。
-* CI/CD は、100% 実装完了・テスト成功 (GitHub Actions ワークフローとローカル・テストスクリプトの実装完了、GitHub Actions「Swift Test」ワークフローが正常に動作し、すべてのテストが成功)。
+* CI/CD は、100% 実装完了・テスト成功 (`docs-lint` / `swift-quality` / `swift-test` / `record-ui-snapshots` とローカル・テストスクリプト。詳細は [SPEC_CICD.md](./SPEC_CICD.md) §1.3)。
 * JSON / RTF (Should) は `AboutContentView` で実装済み。高度な JSON スキーマ専用 UI などは Backlog。
-* テストコードについて: XCTest ・ Snapshot ・ ViewInspector (iOS) を実装済み。`LegalTextView` / `NSWindow` の追加スナップショットは Backlog。
+* テストコードについて: XCTest、Snapshot、ViewInspector (iOS) を実装済み。`LegalTextView` / `NSWindow` の追加スナップショットは Backlog。
 
 ### 10.5. 品質評価 `{@spec:s10-5}`
 
@@ -629,7 +633,7 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
   * 仕様: [legal_text_spec.md](./legal_text_spec.md)。リリース: v2.0.13〜 **v3.0.1** (Textual、コードブロック折り返し)。
 * **Preview Content** — `Preview Content/`、`DEVELOPMENT_ASSET_PATHS`、`PreviewContent.swift` (v3.0.5)。
 * **Snapshot / UI テスト (初版)** — `AboutViewSnapshotTests`、`AboutSheetInspectorTests`、テスト依存 (`swift-snapshot-testing` / ViewInspector)。`NSWindow` スナップショットは未。
-* **CI テスト安定化 (v3.0.7)** — `macos-26` 向けスナップショット再記録、`update-snapshots` 終了コード許容、`project.yml` で `test-ios` に ViewInspector を配線 (iOS からスナップショットテスト除外)。`aboutSheet` を View 直下 `.sheet` に変更し `AboutSheetInspectorTests` を安定化。
+* **CI テスト安定化 (v3.0.7)** — `macos-26` 向けスナップショット再記録 (当時 `update-snapshots`、現 **`record-ui-snapshots` / `record-macos`**)、記録モードの成功判定を PNG 存在確認に変更、`project.yml` で `test-ios` に ViewInspector を配線 (iOS からスナップショットテスト除外)。`aboutSheet` を View 直下 `.sheet` に変更し `AboutSheetInspectorTests` を安定化。
 * **Should コンテンツ形式 (JSON / RTF / `AboutContentType`)** — `AboutContentView` / `AboutContentFormat`、`AboutContentFormatTests` (v3.0.10)。
 
 ### 11.1. 短期での改善予定 (1-3ヵ月) `{@spec:s11-1}`
@@ -690,7 +694,7 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
 | 項目 | 推奨値 | 理由 |
 | --- | --- | --- |
 | Product Name | `s2j-about-window` | `SPEC.md` のプロダクト名と一致 |
-| Team | **ホストアプリ** 配布時に Apple ID で設定。本リポジトリの `project.yml` には書かない (開発用 Xcode はシミュレーター/署名なし。§4.3参照) |
+| Team | **ホスト・アプリケーション** 配布時に Apple ID で設定。本リポジトリの `project.yml` には書かない (開発用 Xcode はシミュレーター/署名なし。§4.3参照) |
 | Organization Identifier | `com.s2j` | ドメイン逆引き規則、一貫性確保 |
 | Interface | SwiftUI | SwiftUI ベースを前提 |
 | Language | Swift (Swift v6.3) | Xcode v26.5に同梱される Swift バージョン (Objective-C は不要) |
@@ -716,6 +720,6 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
 
 ### 5. CI ワークフロー補足 `{@spec:s5-2}`
 
-**実装状況**: ✅ **完全実装済み・テスト成功** - CI ワークフローの実装完了、GitHub Actions「Swift Test」ワークフローが正常に動作し、すべてのテストが成功
+**実装状況**: ✅ **完全実装済み・テスト成功** — CI の4ワークフロー (§9 / [SPEC_CICD.md](./SPEC_CICD.md) §1.3)
 
 CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照。

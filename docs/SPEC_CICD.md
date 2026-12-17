@@ -14,7 +14,7 @@
 
 ### 1.1. 実装状況 `{@spec_cicd:s1-1}`
 
-**実装状況**: ✅ **完全実装済み・テスト成功** - CI/CD ワークフローとローカルテスト・スクリプトの実装完了、GitHub Actions「Swift Test」ワークフローが正常に動作し、すべてのテストが成功
+**実装状況**: ✅ **完全実装済み・テスト成功**: 4ワークフロー (`docs-lint` / `swift-quality` / `swift-test` / `record-ui-snapshots`) とローカルスクリプト。品質ゲートは **Docs Lint + Swift Quality + Swift Test** (§1.3)
 
 ### 1.2. 基本方針 `{@spec_cicd:s1-2}`
 
@@ -25,30 +25,35 @@
 
 ### 1.3. ワークフロー構成 `{@spec_cicd:s1-3}`
 
-* **Swift Test ワークフロー**: `.github/workflows/swift-test.yml`
-  * **トリガー**: `push` および `pull_request` イベント (`main`、`develop` ブランチ)
-  * **実行環境**: `macos-26` (GitHub Actions の macOS Runner)
-  * **Xcode**: ワークフロー内で26.5などを優先選択 (`setup-xcode` + `xcode-select`)
-* **Docs Lint ワークフロー**: `.github/workflows/docs-lint.yml`
-  * **トリガー**: `push` / `pull_request` (`docs/**/*.md`、ルート `**/*.md`、`.textlintrc*`、`package.json` などパスフィルター)
-  * **実行環境**: `ubuntu-24.04`
-  * **実装**: ルートで `npm ci` → `npm run lint:docs` (依存: `@s2j/docs-linter`、設定: `.textlintrc.json`)
-  * **実装状況**: ✅ **完全実装済み・テスト成功**
+S2J ライブラリ共通の **4ワークフロー** 構成 ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) / [S2J CLI Manager](https://github.com/stein2nd/s2j-cli-manager) のアプリケーション向けと同型。ライブラリでは `swift-quality` に **`version-check` ジョブは載せない**)。
 
-### 1.4. ジョブ構成 `{@spec_cicd:s1-4}`
+| ファイル | ジョブ | トリガー | 役割 |
+| --- | --- | --- | --- |
+| `docs-lint.yml` | `lint-docs` | push / PR (Markdown 等パス) | `npm run lint:docs` |
+| `swift-quality.yml` | `lint-swift` | push / PR (`main` / `develop`) | `npm run lint:swift` (SwiftLint / SwiftFormat / Periphery) |
+| `swift-test.yml` | `test-macos`, `test-ios` | push / PR (`main` / `develop`) | テスト、カバレッジ、release ビルド (§1.4) |
+| `record-ui-snapshots.yml` | `record-macos` | `workflow_dispatch` のみ | 参照 PNG 記録 (§1.5) |
 
-`swift-test.yml` は **2ジョブ** (各 `macos-26`、並列実行) で構成しています。組織の同時ランナー上限 (例: 2台) を超えないため、リリースビルドは独立ジョブにしません。
+* **Docs Lint**: `ubuntu-24.04`、`@s2j/docs-linter` (✅ 実装済み)
+* **Swift Quality**: `macos-latest`、`xcodegen` / SwiftLint / SwiftFormat / Periphery を CI インストール後 `lint:swift`
+* **Swift Test**: 各ジョブ `macos-26`、Xcode v26.5等を優先選択
+* **Record UI Snapshots**: `macos-26`、手動のみ
+
+### 1.4. `swift-test.yml` ジョブ構成 `{@spec_cicd:s1-4}`
+
+**2ジョブ** (各 `macos-26`、並列実行)。組織の同時ランナー上限 (例: 2台) を超えないため、リリースビルドは独立ジョブにしません。
 
 1. **`test-macos`**: macOS 向けユニットテスト、Codecov、続けて `swift build -c release` とビルド成果物のアップロード
 2. **`test-ios`**: iOS/iPadOS 向けテスト (Xcode プロジェクト経由) と診断アーティファクト
 
-**ワークフロー全体が成功**したときが品質ゲートです (`test-macos` のリリースビルドは `test-ios` 完了を待たず実行されます)。
+**`swift-test` ワークフロー全体が成功** したときがテストゲートです (`test-macos` のリリースビルドは `test-ios` 完了を待たず実行される)。**静的解析** は別ワークフロー `swift-quality` (`lint-swift`) で担保します。
 
 **`concurrency`**: 同一 ref の Swift Test は `cancel-in-progress` で直列化し、push 連打時のランナー奪い合いを抑えます。
 
-**補助ワークフロー** (同一リポジトリ、手動トリガー):
+### 1.5. `record-ui-snapshots.yml` `{@spec_cicd:s1-5}`
 
-* **`update-snapshots`** (`update-snapshots.yml`): `macos-26` 上で `AboutViewSnapshotTests` の参照 PNG を記録し、`__Snapshots__/` をコミット用に出力。記録モードの終了コードは許容 (v3.0.7)。
+* **ジョブ `record-macos`**: `macos-26` 上で `AboutViewSnapshotTests` の参照 PNG を記録し、artifact **`ui-snapshot-references`** で `__Snapshots__/` を出力 (コミットは開発者が Mac 上で実施)。手順の正本は §2.6。
+* **`record-ios`**: なし (参照 OS は macos-26正本、iOS は ViewInspector 等)。
 
 ## 2. ジョブ詳細仕様 `{@spec_cicd:s2}`
 
@@ -67,7 +72,7 @@
 
 2. **Setup Xcode**
    * `maxim-lobanov/setup-xcode@v1` を使用して Xcode をセットアップします。
-   * **Xcode バージョン**: ワークフローで `26.5` 等を指定し、利用可能なアプリパスに `xcode-select` でフォールバック
+   * **Xcode バージョン**: ワークフローで `26.5` 等を指定し、利用可能なアプリケーション・パスに `xcode-select` でフォールバック
 
 3. **Run tests on macOS**
    * `swift test --enable-code-coverage` を実行して、macOS 向けのユニットテストを実行します。
@@ -306,6 +311,47 @@
 
 * 旧構成 (`tools/docs-linter` Git サブモジュール専用) は廃止。ローカルも `npm run lint:docs` で CI と同じコマンドを実行可能。
 
+### 2.5. `lint-swift` ジョブ (`swift-quality.yml`) `{@spec_cicd:s2-5}`
+
+#### 2.5.1. 概要 `{@spec_cicd:s2-5-1}`
+
+* **目的**: SwiftLint / SwiftFormat / Periphery と XcodeGen 生成を含む静的解析 (`npm run lint:swift`)。
+* **ワークフロー**: `.github/workflows/swift-quality.yml` (`swift-test` とは別ファイル)
+* **ジョブ ID**: `lint-swift`
+* **実行環境**: `macos-latest` (`setup-xcode` で `latest-stable`)
+* **備考**: アプリケーション向けリポと異なり **`version-check` ジョブは載せない** (ライブラリ共通方針)
+
+#### 2.5.2. 実行ステップ `{@spec_cicd:s2-5-2}`
+
+1. **Checkout**: `actions/checkout@v5`
+2. **Setup Xcode**: Periphery 用に IndexStore の `DYLD_LIBRARY_PATH` を設定
+3. **Setup Node.js**: v24、`npm ci`
+4. **Install Swift quality tools**: Homebrew (`xcodegen` / `swiftlint` / `swiftformat`) + Periphery v3.8.0
+5. **`lint:swift`**: `npm run lint:swift`
+
+#### 2.5.3. 期待される結果 `{@spec_cicd:s2-5-3}`
+
+* 違反があるとジョブが失敗します。ローカルでも同一コマンドを推奨 (§3.9)。
+
+### 2.6. `record-macos` ジョブ (`record-ui-snapshots.yml`) `{@spec_cicd:s2-6}`
+
+#### 2.6.1. 概要 `{@spec_cicd:s2-6-1}`
+
+* **目的**: `AboutViewSnapshotTests` の参照 PNG を **macos-26** 正本で再記録し、artifact で開発者 Mac に取り込む。
+* **ワークフロー**: `.github/workflows/record-ui-snapshots.yml`
+* **トリガー**: `workflow_dispatch` のみ (push / PR では走らない)
+* **ジョブ ID**: `record-macos`
+* **実行環境**: `macos-26` (Xcode v26.5系を優先 `xcode-select`)
+
+#### 2.6.2. 実行ステップ `{@spec_cicd:s2-6-2}`
+
+1. **Record**: `SNAPSHOT_TESTING_RECORD=all swift test --filter AboutViewSnapshotTests` のあと、3枚の参照 PNG の存在を `test -f` で確認 (記録モードは XCTest 終了コードを許容しないため、ファイル存在で成功判定。v3.0.7以降、旧 `update-snapshots` から移行)
+2. **Upload**: `actions/upload-artifact@v6`、名前 **`ui-snapshot-references`**、パス `Tests/S2JAboutWindowTests/__Snapshots__/`
+
+#### 2.6.3. 期待される結果 `{@spec_cicd:s2-6-3}`
+
+* artifact をダウンロードし `__Snapshots__/` をコミット。比較は `swift-test` の `test-macos` (`CI=true`、`record: .never`)。
+
 ## 3. ローカルテスト・スクリプト `{@spec_cicd:s3}`
 
 ### 3.1. 概要 `{@spec_cicd:s3-1}`
@@ -395,9 +441,9 @@
 * **macOS テスト**: `swift test --enable-code-coverage` を実行します (CI/CD と同じ)。
 * **iOS テスト**: Xcode プロジェクトの生成、シミュレーターの起動、`xcodebuild test` の実行を実施します (CI/CD と同じ)。
 
-### 3.9. ローカル Swift 品質ゲート `{@spec_cicd:s3-9}`
+### 3.9. Swift 静的解析 (`swift-quality` / ローカル) `{@spec_cicd:s3-9}`
 
-コミット前の Swift 静的解析 (CI とは別パイプライン。`package.json` 経由)。
+**CI**: `swift-quality.yml` の `lint-swift` が `npm run lint:swift` を実行 (push / PR)。**ローカル** も同コマンドをコミット前に推奨 (`package.json` 経由)。
 
 | npm スクリプト | 内容 |
 | --- | --- |
@@ -410,13 +456,14 @@
 | `npm run analyze:swift` | `SampleApp` の静的解析 (`xcodebuild analyze`) |
 | `npm run build:release` | `scripts/build-release.sh` — `S2JAboutWindow-macOS` を **Release** で `build/DerivedData` に出力 |
 | `npm run build:release:clean` | 上記の前に `build/DerivedData` を削除 (フル Release。SPM checkouts の掃除を含む) |
-| `swift test` | macOS: XCTest + Snapshot (`AboutViewSnapshotTests`)。参照画像の更新は初回失敗後に `__Snapshots__/` をコミット |
+| `npm run swift:ncu` / `swift:ncu:update` / `swift:install` | SPM 依存の確認・更新・クリーン resolve (`scripts/swift-deps.sh`。§3.11) |
+| `swift test` | macOS: XCTest + Snapshot (`AboutViewSnapshotTests`)。参照 PNG の正本記録は **`record-ui-snapshots` / `record-macos`** (§2.6)。手元のみの更新は `__Snapshots__/` をコミット |
 
 **iOS テスト** (`test-ios` ジョブ): `xcodegen` 後に `xcodebuild test` でテストバンドルを実行。`project.yml` の `S2JAboutWindowTests-iOS` は ViewInspector に依存し、`AboutSheetInspectorTests` を含む。スナップショット (`AboutViewSnapshotTests`) は macOS の `swift test` のみ (iOS ターゲットからソース除外)。ライブラリ側は `aboutSheet` を View 直下 `.sheet` で実装し、ViewInspector が sheet を走査できる構造を維持する (v3.0.7)。
 
 ### 3.10. ローカル Release ビルド (XcodeGen Framework) `{@spec_cicd:s3-10}`
 
-配布の正本は SPM (`swift build -c release` → `.build/release/`、§5.1) です。XcodeGen プロジェクト向けに、ホストアプリ取り込み前や [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) の `ack:generate` と **DerivedData の置き場をそろえたい** 場合の経路です。
+配布の正本は SPM (`swift build -c release` → `.build/release/`、§5.1) です。XcodeGen プロジェクト向けに、ホスト・アプリケーション取り込み前や [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) の `ack:generate` と **DerivedData の置き場をそろえたい** 場合の経路です。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -429,6 +476,26 @@
 | 前処理 | `project.yml` があるとき `xcodegen generate` |
 
 `lint:build` は **SampleApp** の手早いビルド確認、`build:release` は **Framework の Release** と **リポジトリ内 DerivedData** の組み合わせです。日常のコミット前は `lint:swift` / `test:local` を優先し、`build:release:clean` はタグ前・リリース検証向けとします。
+
+### 3.11. SPM 依存の確認・更新 (`swift-deps.sh`) `{@spec_cicd:s3-11}`
+
+npm の `ncu` / `npm install` に相当する SPM 用スクリプトです ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) の [dependency_updates.md](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) § SPM と同型)。
+
+| npm スクリプト | `swift-deps.sh` | 内容 |
+| --- | --- | --- |
+| `npm run swift:ncu` | `check` | `Package.swift` の `from:` / `branch:` とリモートを比較。更新候補があれば、終了コード **1** |
+| `npm run swift:ncu:update` | `update` | `from:` を最新 semver tag に上げたあとクリーン resolve (`install` 相当) |
+| `npm run swift:install` | `install` | `swift package reset` → `Package.resolved` 削除 → `swift package update` |
+
+**本リポの依存**: Textual、`swift-snapshot-testing`、ViewInspector は **`from:`** 指定。`swift:ncu:update` は tag への `from` 書き換えを試みます。
+
+**Xcode 同期**: `install` / `update` 後、ルートの `Package.resolved` を `{project.yml の name}.xcodeproj/.../swiftpm/Package.resolved` にコピーします (`.xcodeproj` 未生成時はスキップ。`npm run xcode:generate` 後に再実行可)。
+
+**推奨**: 依存を上げたら `npm run swift:ncu` → 必要なら `swift:ncu:update` → `npm run test:local` / `swift build`。確定 pin は `Package.resolved` をコミットします。
+
+**ツールチェーン**: `xcode-select` の Xcode 経由で `swift package` を実行 (`TOOLCHAINS` による swift.org 単体 toolchain は使わない)。
+
+**`.build` ロック**: `.build` 使用中 (`lsof`) のときは **reset を試さず** `update` のみ。reset 失敗時も同様に続行 (swift の `error:` はデフォルトで抑制、`SWIFT_DEPS_VERBOSE=1` で表示)。完全クリーンは `rm -rf .build` 後に再実行。`SWIFT_DEPS_SKIP_RESET=1` で常に reset 省略。
 
 ## 4. テスト・カバレッジ `{@spec_cicd:s4}`
 
@@ -481,17 +548,13 @@
 
 以下の機能は完全に実装され、テストも完了しています。
 
-* **GitHub Actions ワークフロー**:
-  * `swift-test.yml`: Swift Package のユニットテストおよび UI スナップショット・テストの自動実行 (✅100% 実装完了・テスト成功)
-  * `test-macos` ジョブ: macOS 向けテスト、カバレッジ、`swift build -c release` とビルドアーティファクト (✅2ジョブ構成)
-  * `test-ios` ジョブ: iOS/iPadOS 向けテスト実行とカバレッジ収集
-    * ランタイム・バージョンの抽出と SDK の自動的な検出機能 (✅実装完了)
-    * デスティネーション構築の改善 (OS バージョンを指定せず、UDID のみを使用) (✅実装完了)
-    * テスト実行の優先順位の最適化 (SDK を指定せずに実行を優先) (✅実装完了)
-    * 診断情報の常時アップロード (`if: always()` を追加) (✅実装完了)
+* **GitHub Actions ワークフロー** (§1.3):
+  * `docs-lint.yml` / **`lint-docs`**: `npm run lint:docs` (✅)
+  * `swift-quality.yml` / **`lint-swift`**: `npm run lint:swift` (✅、`version-check` なし)
+  * `swift-test.yml` / **`test-macos`**、**`test-ios`**: ユニットテスト、カバレッジ、release ビルド、スナップショット比較 (✅)
+    * `test-ios`: ランタイム抽出、UDID デスティネーション、診断 artifact 常時アップロード (✅)
+  * `record-ui-snapshots.yml` / **`record-macos`**: 参照 PNG 記録、artifact `ui-snapshot-references` (✅、`workflow_dispatch`)
   * `concurrency`: 同一 ref の Swift Test 直列化 (`cancel-in-progress`)
-  * `docs-lint.yml`: Markdown ドキュメントの表記揺れ検出 (✅100% 実装完了・テスト成功)
-    * `lint-docs` ジョブ: ルート `npm ci` + `npm run lint:docs` (`@s2j/docs-linter`)
 * **ローカルテスト・スクリプト**:
   * `scripts/test-local.sh`: コミット前に CI/CD と同じテストをローカルで実行 (✅100% 実装完了)
   * 汎用的で、他の Swift Package Manager プロジェクトでも使用可能
@@ -502,9 +565,9 @@
 
 **CI/CD**: 100% 実装完了・テスト成功
 
-* GitHub Actions ワークフローとローカルテスト・スクリプトの実装完了
-* GitHub Actions「Swift Test」ワークフローが正常に動作し、すべてのテストが成功
-* GitHub Actions「Docs Linter」ワークフローが正常に動作し、すべてのチェックが成功
+* GitHub Actions の4ワークフローとローカルテスト・スクリプトの実装完了
+* **Lint Docs** / **Swift Quality** / **Swift Test** が push、PR で品質ゲートとして動作
+* **Record UI Snapshots** は手動で参照 PNG を再生成
 
 ## 8. 今後の改善予定 `{@spec_cicd:s8}`
 
