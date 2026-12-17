@@ -497,6 +497,8 @@ npm の `ncu` / `npm install` に相当する SPM 用スクリプトです ([S2J
 
 **`.build` ロック**: `.build` 使用中 (`lsof`) のときは **reset を試さず** `update` のみ。reset 失敗時も同様に続行 (swift の `error:` はデフォルトで抑制、`SWIFT_DEPS_VERBOSE=1` で表示)。完全クリーンは `rm -rf .build` 後に再実行。`SWIFT_DEPS_SKIP_RESET=1` で常に reset 省略。
 
+**依存なしリポ向け (全 S2J 共通):** `Package.swift` に `.package(` がない場合 ([s2j-maintenance-store](https://github.com/stein2nd/s2j-maintenance-store) など)、SPM は `Package.resolved` を生成しません。`check` は終了コード **0**、`install` は完了のみ。詳細は [Cozy Brew dependency_updates § `check` / `install`](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) を参照。
+
 ## 4. テスト・カバレッジ `{@spec_cicd:s4}`
 
 ### 4.1. カバレッジ収集 `{@spec_cicd:s4-1}`
