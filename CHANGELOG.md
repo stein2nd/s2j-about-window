@@ -4,12 +4,18 @@
 
 ## 3.0.18 - 2026-12-17
 
+### Fixed
+
+* `scripts/swift-deps.sh`: Maintenance Store 横展開: 外部 `.package` なしリポ向け `check` / `install`
+
 ### Added
 
 * `.github/workflows/swift-quality.yml`: ジョブ `lint-swift` (`npm run lint:swift`)。`version-check` は載せず静的解析のみ (Cozy Brew / CLI Manager のアプリケーション向け構成をライブラリ用に分離)
 * `scripts/swift-deps.sh` と `npm run swift:ncu` / `swift:ncu:update` / `swift:install`: SPM 依存の確認・更新 ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 横展開。`xcrun swift`、`project.yml` から Xcode `Package.resolved` 同期、reset 失敗時の続行、`SWIFT_DEPS_SKIP_RESET`)
 
 ### Changed
+
+* `docs/SPEC_CICD.md`: **§3.11** — 上記挙動と Cozy Brew dependency_updates への参照
 
 * **SPM (テスト依存):** `swift-snapshot-testing` **1.19.7**、`ViewInspector` **0.10.5** (`Package.swift` / `Package.resolved`)
 * GitHub Actions: `update-snapshots.yml` を廃止し **`record-ui-snapshots.yml`** (Record UI Snapshots / ジョブ **`record-macos`**) に統一。artifact **`ui-snapshot-references`**
