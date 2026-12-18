@@ -74,7 +74,7 @@ Add the following to your `Package.swift` file.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.0.20")
+    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.0.21")
 ]
 ```
 
@@ -701,11 +701,11 @@ npm run build:release:clean
 # Examples of Deliverables:
 #   build/DerivedData/Build/Products/Release/S2JAboutWindow.framework
 
-# SPM dependencies (ncu-style; see docs/SPEC_CICD.md §3.11)
+# SPM dependencies (ncu-style; see docs/SPEC_CICD.md §3.11, v-prefixed Git tags §3.11.1)
 npm run swift:ncu
 npm run swift:ncu:update
 npm run swift:install
-npm run swift:pin-diff          # optional: summarize Package.resolved diff
+npm run swift:pin-diff          # optional: summarize Package.resolved diff (§3.12.4)
 
 # Release milestones (after SPM bump; see docs/SPEC_CICD.md §3.12)
 npm run release:after-spm-update

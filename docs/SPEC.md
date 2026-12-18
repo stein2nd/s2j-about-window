@@ -278,9 +278,9 @@
 │├─ test-local.sh  # ローカル・テスト実行スクリプト (✅100% 実装完了 - 統合版、汎用的)
 │├─ lint-periphery.sh  # Periphery (Xcode toolchain 固定、`npm run lint:periphery`)
 │├─ build-release.sh  # Release Framework を build/DerivedData にビルド (`npm run build:release`)
-│├─ swift-deps.sh  # SPM 依存 ncu 相当 (`swift:ncu*` / `swift:install`) — [SPEC_CICD.md](./SPEC_CICD.md) §3.11
+│├─ swift-deps.sh  # SPM 依存 ncu 相当 (`swift:ncu*` / `swift:install`、v 付き Git tag 対応) — [SPEC_CICD.md](./SPEC_CICD.md) §3.11
 │├─ sync-package-version.mjs  # `package.json` ↔ `project.yml` (`version:sync` / `version:check`) — §3.12
-│├─ release-milestones.sh / spm-pin-diff.sh  # リリース・マイルストーン、`swift:pin-diff` — §3.12
+│├─ release-milestones.sh / spm-pin-diff.sh  # リリース・マイルストーン、`swift:pin-diff` (pin 要約) — §3.12
 │└─ release-commit-lib.sh / refresh-committed-xcodeproj.sh / check-release-working-tree.sh  # タグ前の正規化・commit 候補 — §3.12
 ├── SampleApp.swift  # エントリー・ポイント
 ├── Package.swift  # Swift Package 定義 (Textual 依存、macOS 15 / iOS 18) (✅100% 実装完了)

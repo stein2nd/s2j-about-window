@@ -56,7 +56,7 @@ targets:
         MACOSX_DEPLOYMENT_TARGET: "15.0"
         DEFINES_MODULE: YES
         CURRENT_PROJECT_VERSION: "1"
-        MARKETING_VERSION: "3.0.20"
+        MARKETING_VERSION: "3.0.21"
         DEVELOPMENT_ASSET_PATHS: '"Preview Content"'
       configs:
         Debug:
@@ -92,7 +92,7 @@ targets:
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"
         DEFINES_MODULE: YES
         CURRENT_PROJECT_VERSION: "1"
-        MARKETING_VERSION: "3.0.20"
+        MARKETING_VERSION: "3.0.21"
         SUPPORTS_MACCATALYST: false
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
         DEVELOPMENT_ASSET_PATHS: '"Preview Content"'
@@ -128,7 +128,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         MACOSX_DEPLOYMENT_TARGET: "15.0"
         CURRENT_PROJECT_VERSION: "1"
-        MARKETING_VERSION: "3.0.20"
+        MARKETING_VERSION: "3.0.21"
       configs:
         Debug:
           SWIFT_OPTIMIZATION_LEVEL: -Onone
@@ -163,7 +163,7 @@ targets:
         CODE_SIGNING_ALLOWED: NO
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"
         CURRENT_PROJECT_VERSION: "1"
-        MARKETING_VERSION: "3.0.20"
+        MARKETING_VERSION: "3.0.21"
         SUPPORTS_MACCATALYST: false
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
       configs:

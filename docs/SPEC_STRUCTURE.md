@@ -83,7 +83,7 @@ Swift アプリケーションでも、「何を明文化するか」はドメ�
 | **docs/overview.md** | 存在理由、スコープ、最小 OS、共通 SPEC への参照。 | 外部 COMMON_SPEC |
 | **docs/architecture.md** | MVVM、ディレクトリ構成、ファイル責務、`#if os` 方針、テスト配置。 | `legal_text_spec.md` |
 | **docs/legal_text_spec.md** | バンドル License / Acknowledgements (API、UI、Textual との境界)。 | `architecture.md`、`README.md` Markdown 節 |
-| **docs/SPEC_CICD.md** | GitHub Actions (4ワークフロー)、ローカル `test-local.sh` / `lint:swift` / `swift:ncu*` / `release:*`、カバレッジ。 | `.github/workflows/`、`package.json`、`scripts/` (CI、SPM、リリース補助) |
+| **docs/SPEC_CICD.md** | GitHub Actions (4ワークフロー)、ローカル `test-local.sh` / `lint:swift` / `swift:ncu*` (§3.11.1: v 付き tag) / `release:*`、カバレッジ。 | `.github/workflows/`、`package.json`、`scripts/` (CI、SPM、リリース補助) |
 | **docs/SPEC.md** | 要件 (Must/Should)、個別要件、使用方法、実装状況サマリ、Backlog、品質評価、Appendix。 | §2・§4に API、ローカライズ、プラットフォーム差の記述が残る |
 | **docs/SPEC_STRUCTURE.md** | 仕様細分化の方針 (本ドキュメント)。 | — |
 | **docs/status.md** | 実装状況の入口 (スナップショット・短期 Backlog)。 | `SPEC.md` §10・§11 |

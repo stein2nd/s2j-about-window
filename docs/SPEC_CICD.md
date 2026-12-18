@@ -498,6 +498,19 @@ npm の `ncu` / `npm install` に相当する SPM 用スクリプトです ([S2J
 
 **本リポの依存**: Textual、`swift-snapshot-testing`、ViewInspector は **`from:`** 指定。`swift:ncu:update` は tag への `from` 書き換えを試みます。
 
+#### 3.11.1. リモート tag の解決と `from:` の書き方 `{@spec_cicd:s3-11-1}`
+
+S2J シリーズの GitHub Release は **`vX.Y.Z` 形式の tag** が正です。`swift-deps.sh` は `git ls-remote --tags` の結果から次を行います。
+
+| 処理 | 内容 |
+| --- | --- |
+| 候補の認識 | `v2.0.31` と `2.0.31` の **どちらも** semver tag として扱う (`^v?\\d+\\.\\d+\\.\\d+`) |
+| 最新の選定 (`check` / `update` 共通) | **major.minor.patch** の数値でソート (タグ名に含まれる別の数字で、誤って順序が決まらない) |
+| `Package.swift` への反映 (`update` のみ) | 最新 tag を `from: "X.Y.Z"` と書く。**先頭の `v` は除去** (SPM の慣例) |
+| `check` の表示 | `latest tag:` はリモートの tag 名をそのまま表示 (S2J リポは多くが **`vX.Y.Z`**)。`from:` 依存は現在の `from` と比較。`branch:` 依存は main の revision に加え、参考として **常に `latest tag:` 行** を出す (`✓` / `↑` どちらでも)。出力例: [Cozy Brew dependency_updates §swift:ncu 表示例](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md#swiftncu-の表示例-branch-main) |
+
+upstream が `v` のみ・数値のみの tag を混在させていても、`swift:ncu:update` は manifest を **v なし** の `from:` にそろえます。手順の横展開正本は [Cozy Brew dependency_updates.md § SPM](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) も参照してください。
+
 **Xcode 同期**: `install` / `update` 後、ルートの `Package.resolved` を `{project.yml の name}.xcodeproj/.../swiftpm/Package.resolved` にコピーします (`.xcodeproj` 未生成時はスキップ。`npm run xcode:generate` 後に再実行可)。
 
 **推奨**: 依存を上げたら `npm run swift:ncu` → 必要なら `swift:ncu:update` → `npm run test:local` / `swift build`。確定 pin は `Package.resolved` をコミットします。
@@ -533,6 +546,8 @@ npm の `ncu` / `npm install` に相当する SPM 用スクリプトです ([S2J
 | `npm run release:refresh-xcodeproj` | 上記再生成を単体実行 |
 | `npm run release:check-commit-paths` | [`check-release-working-tree.sh`](../scripts/check-release-working-tree.sh) `--suggest` — リリースに含めるべき追跡パスの未コミット差分と `git add` 候補を表示 |
 
+`check-release-working-tree.sh` は差分収集の直前に、黙って [`refresh-committed-xcodeproj.sh`](../scripts/refresh-committed-xcodeproj.sh) を実行します (`--require-clean` でも同様)。[`release-commit-lib.sh`](../scripts/release-commit-lib.sh) は **S2J 共通** (正本 [Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew)) で、追跡パス一覧は `project.yml` の `name:` から組み立てます。
+
 **タグ前の追跡パス (本リポ):** `project.yml`、`package.json`、`CHANGELOG.md`、`Package.resolved` (および `ack.config` 出力があればそのパス)。`.xcodeproj` は対象外。`Package.swift` / `package-lock.json` / `README.md` は手動で同じ commit に含める。
 
 [`build-release.sh`](../scripts/build-release.sh) 成功後も、存在すれば `refresh-committed-xcodeproj.sh` を実行します (§3.10)。
@@ -555,7 +570,7 @@ npm の `ncu` / `npm install` に相当する SPM 用スクリプトです ([S2J
 
 | npm スクリプト | 実体 | 内容 |
 | --- | --- | --- |
-| `npm run swift:pin-diff` | [`spm-pin-diff.sh`](../scripts/spm-pin-diff.sh) | `Package.resolved` (および生成済み Xcode 内のコピー) の Git diff と identity 単位の要約。`swift:ncu:update` 後の CHANGELOG 追記の補助 |
+| `npm run swift:pin-diff` | [`spm-pin-diff.sh`](../scripts/spm-pin-diff.sh) | `Package.resolved` (および `project.yml` の `name` から求めた Xcode 内コピー) の **作業ツリー vs `git diff HEAD`** を先頭〜120行表示し、Python で **identity ごとの pin 変化** (version / branch / revision) を要約。`HEAD` に `Package.resolved` がないリポでは要約のみスキップ。**§3.11.1** の tag 更新後、CHANGELOG 追記の補助 |
 
 #### 3.12.5. 推奨フロー (タグ / GitHub Release) `{@spec_cicd:s3-12-5}`
 

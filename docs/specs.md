@@ -83,7 +83,7 @@
 * **コードはどこに何を書くか** → [architecture.md](./architecture.md)
 * **Xcode Canvas / Preview Content** → [architecture.md](./architecture.md) テスト・プレビュー、[status.md](./status.md#status-devx)
 * **macOS / iPadOS で何が違うか** → [SPEC.md](./SPEC.md) §4.1、[architecture.md](./architecture.md)
-* **CI やローカルテストの仕様** → [SPEC_CICD.md](./SPEC_CICD.md) (4ワークフロー、SPM `swift:ncu*` は §3.11、リリース `release:*` / `version:*` は §3.12)
+* **CI やローカルテストの仕様** → [SPEC_CICD.md](./SPEC_CICD.md) (4ワークフロー、SPM `swift:ncu*` は §3.11、**v 付き tag** は §3.11.1、リリース `release:*` / `version:*` は §3.12)
 * **Snapshot / ViewInspector テスト** → [architecture.md](./architecture.md) テスト・プレビュー、[status.md](./status.md#status-quality-ui)
 * **仕様をどう分割するかの方針** → [SPEC_STRUCTURE.md](./SPEC_STRUCTURE.md)
 * **License / Acknowledgements をバンドルから表示** → [legal_text_spec.md](./legal_text_spec.md) (`` `{@legal_text_spec:s1}` `` 付近)

@@ -2,6 +2,16 @@
 
 ## unreleased
 
+## 3.0.21 - 2026-12-18
+
+### Changed
+
+* `scripts/swift-deps.sh`: リモート tag の **`vX.Y.Z` / `X.Y.Z` 両対応**、`check` / `update` 共通の semver ソートと表示用 **`v` 除去**、`from:` への書き込みも v なし、`branch:` 依存でも `latest tag:` を常に表示 ([SPEC_CICD.md](./docs/SPEC_CICD.md) §3.11.1)
+* `docs/SPEC_CICD.md`: 新設 **§3.11.1**、**§3.12.2** (`check-release-working-tree` / `release-commit-lib`)、**§3.12.4** (`spm-pin-diff` 挙動)
+* `docs/SPEC.md` / `docs/specs.md` / `docs/status.md` / `docs/SPEC_STRUCTURE.md` / `README.md` (Building and Testing): 上記と `swift:pin-diff` への参照
+* `README.md` — `Package.swift` 依存例を `from: "3.0.21"`
+* `package.json` / `package-lock.json` / `docs/status.md` / `project.yml`: **3.0.21** (`version:sync`)
+
 ## 3.0.20 - 2026-12-18
 
 ### Added

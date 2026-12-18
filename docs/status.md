@@ -1,15 +1,16 @@
 # S2J About Window - 実装状況
 
-最終更新: 2026-11-24
+最終更新: 2026-12-18 (リリース **3.0.21** 作業ツリー基準)
 
 ## 概要 `{@status:s-h001}`
 
 | 項目 | 内容 |
 | --- | --- |
 | パッケージ | [s2j-about-window](https://github.com/stein2nd/s2j-about-window) (Swift Package) |
-| リリース (npm / ドキュメント基準) | **3.0.20** |
+| リリース (npm / ドキュメント基準) | **3.0.21** |
 | SPM 最小 OS | [overview.md](./overview.md) (Package.swift 準拠) |
-| 主依存 (Markdown) | [Textual](https://github.com/gonzalezreal/textual) 0.5.0+ |
+| 主依存 (ランタイム) | [Textual](https://github.com/gonzalezreal/textual) `from: 0.5.0` |
+| テスト依存 (SPM) | [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) 1.19.7+、[ViewInspector](https://github.com/nalexn/ViewInspector) 0.10.5+ (`Package.swift` / `Package.resolved`) |
 
 本ドキュメントは、**いまの実装・残課題を一覧で把握する入口** です。詳細な箇条書きは持ちません。
 
@@ -34,12 +35,12 @@
 | Backlog | [SPEC.md](./SPEC.md) §11 (`{@spec:s11}`) |
 | バンドル License / Acknowledgements | [legal_text_spec.md](./legal_text_spec.md) (Issue [#17](https://github.com/stein2nd/s2j-about-window/issues/17) 完了) |
 | About ヘッダーパネル (classic / build / primary link) | [about_header_panel_spec.md](./about_header_panel_spec.md) (Issue [#18](https://github.com/stein2nd/s2j-about-window/issues/18) 完了・3.0.11、[**Cozy Brew**](https://github.com/stein2nd/s2j-cozy-brew) ホスト実証済み) |
-| CI / ローカルテスト | [SPEC_CICD.md](./SPEC_CICD.md) |
+| CI / ローカルテスト / SPM、リリース運用 | [SPEC_CICD.md](./SPEC_CICD.md) (§3.9〜§3.12、`scripts/`) |
 | コード構成 | [architecture.md](./architecture.md) |
 
 ## スナップショット (カテゴリー別) `{@status:s-h005}`
 
-`SPEC.md` §10.4と同期した要約 (2026-11-21時点)。
+`SPEC.md` §10.4と同期した要約 (機能面は **2026-11** 時点、**CI、運用** は v3.0.18〜 v3.0.21を反映)。
 
 | カテゴリー | 完了率 | 状態 |
 | --- | --- | --- |
@@ -48,7 +49,7 @@
 | リソース・ローカライズ | 100% | en / ja |
 | UI/UX | 100% | ダークモード、アイコン |
 | バンドルリーガル表示 | 100% | 2.0.13〜3.0.1、ホスト実証済み |
-| CI/CD | 100% | `docs-lint.yml`、`swift-quality.yml`、`swift-test.yml`、`record-ui-snapshots.yml` |
+| CI/CD | 100% | 4ワークフロー (`lint-docs` / `lint-swift` / `test-macos`+`test-ios` / `record-macos`)。ローカル `swift-deps`・`release:*` (§3.11〜3.12) |
 | 開発体験 (Xcode Preview) | 100% | `Preview Content/`、`PreviewContent.swift` |
 | コンテンツ形式 (JSON/RTF) | 100% | Markdown + JSON 整形 / RTF 表示 (`AboutContentView`) |
 | テスト・品質保証 | 85% | XCTest + Snapshot + Swift Testing (iOS: ViewInspector) |
@@ -65,7 +66,7 @@
 | コア About (Must) | 実装済み | 100 | [§コア](#status-core) (8/8) |
 | バンドル License / Acknowledgements | 実装済み | 100 | [§リーガル](#status-legal) (5/5) |
 | プラットフォーム・ローカライズ | 実装済み | 100 | [§プラットフォーム](#status-platform) (4/4) |
-| CI、ユニットテスト | 実装済み | 100 | [§CI・単体](#status-quality-unit) (6/6) |
+| CI、ユニットテスト・運用 | 実装済み | 100 | [§CI・単体](#status-quality-unit) (9/9) |
 | Snapshot / UI テスト | 実装済み | 100 | [§Snapshot と UI](#status-quality-ui) (2/2) |
 | コンテンツ形式 (Should) | 実装済み | 100 | [§Should コンテンツ](#status-should-content) (4/4) |
 | 開発体験 (Preview 等) | 実装済み | 100 | [§開発体験](#status-devx) (1/1) |
@@ -73,7 +74,7 @@
 
 **Must 範囲 (上表の先頭5行):** **100%** — SPM ライブラリとしてホストに組込み可能な水準。
 
-**全体 (Should、Snapshot、Issue `#18` 含む):** チェックリスト **46項目中46項目** = **100%** (下表)。
+**全体 (Should、Snapshot、Issue `#18`、CI 運用ツール含む):** チェックリスト **49項目中49項目** = **100%** (下表)。
 
 ## 100% 完了条件チェックリスト `{@status:s100}`
 
@@ -82,7 +83,7 @@
 ### 仕様・ドキュメント `{@status:s-h008}`
 
 * [x] [specs.md](./specs.md) 索引とクイック参照
-* [x] [SPEC.md](./SPEC.md) / [architecture.md](./architecture.md) / [legal_text_spec.md](./legal_text_spec.md) が v3.0.x 実装と同期
+* [x] [SPEC.md](./SPEC.md) / [architecture.md](./architecture.md) / [legal_text_spec.md](./legal_text_spec.md) / [SPEC_CICD.md](./SPEC_CICD.md) (§3.11.1、§3.12含む) が v3.0.x 実装と同期
 * [x] [docs/status.md](./status.md) による実装状況の入口
 * [x] GitHub Actions `Lint Docs` (`docs-lint.yml`)、`Swift Quality` (`swift-quality.yml` / `lint-swift`)
 * [x] 見出しタグ規約 v0.1と `npm run docs:heading-tags`
@@ -127,6 +128,9 @@
 * [x] `LegalTextLoaderTests` + フィクスチャ `FixtureAcknowledgements.md`
 * [x] `npm run lint:docs` が `docs/**/*.md` を対象
 * [x] `npm run lint:swift` (SwiftLint / SwiftFormat / Periphery)
+* [x] Periphery — [`scripts/lint-periphery.sh`](../scripts/lint-periphery.sh) 経由 (Xcode toolchain 固定、§2.5.4)
+* [x] SPM 依存 — [`scripts/swift-deps.sh`](../scripts/swift-deps.sh) / `swift:ncu*` / `swift:install` (依存なしリポ、`v` 付き Git tag は §3.11.1)
+* [x] リリース補助 — `version:*` / `release:*` / `swift:pin-diff` と Cozy Brew 横展開スクリプト (§3.12、Ack なし)
 
 ### Snapshot と UI テスト {#status-quality-ui} `{@status:s-snapshot-ui-status-quality-ui}`
 
@@ -174,7 +178,7 @@
 | --- | --- | --- |
 | G1 | macOS 専用 `NSWindow` で License 表示 | [legal_text_spec.md](./legal_text_spec.md) Backlog。初版は `.sheet` 統一 |
 | G2 | 見出しタグ `<a id>` の自動挿入 (v0.2) | [specs.md](./specs.md) `{@specs:heading-tags-anchors}` |
-| G3 | カスタムテーマ・アニメーション・外部翻訳 API | [SPEC.md](./SPEC.md) §11.3 |
+| G3 | カスタムテーマ、アニメーション、外部翻訳 API | [SPEC.md](./SPEC.md) §11.3 |
 
 **補足:** スナップショット表の **約96%** は [SPEC.md](./SPEC.md) §10.4のカテゴリー要約に Issue `#18` を反映。本チェックリストは上記 `[x]` 比率で **100%**。
 
@@ -194,6 +198,11 @@
 | 3.0.9 | `aboutSheetNavigationChrome` 整理、ローカル `npm run lint:swift` (SwiftLint / SwiftFormat) 通過 |
 | 3.0.10 | Should コンテンツ JSON/RTF、`AboutContentType` / `contentType` API、`AboutContentFormatTests` |
 | 3.0.11 | Issue #18 `AboutHeaderOptions` / classic ヘッダー、ビルド番号、`primaryLink` |
+| 3.0.17 | iOS License / Acknowledgements を `navigationDestination` push (ネスト `.sheet` 回避) |
+| 3.0.18 | `swift-quality.yml`、`record-ui-snapshots`、SPM テスト pin 更新、`swift-deps.sh` |
+| 3.0.19 | `lint-periphery.sh`、swift-deps 依存なしリポ、Periphery / swiftly 仕様 (§2.5.4) |
+| 3.0.20 | `version:*` / `release:*` / `swift:pin-diff`、SPEC §3.12 |
+| 3.0.21 | `swift-deps` の **v 付き tag** 対応、§3.11.1、運用ドキュメント同期 |
 
 ## 進行中・短期 Backlog `{@status:s-backlog}`
 
@@ -211,15 +220,15 @@
 
 | 手段 | コマンド / 場所 |
 | --- | --- |
-| ローカル (macOS + 任意 iOS) | `npm run test:local` / `./scripts/test-local.sh` |
+| ローカル (macOS + 任意 iOS) | `npm run test:local` / `test:local:iOSfull` / `./scripts/test-local.sh` |
+| SampleApp ビルド / 静的解析 | `npm run lint:build` / `analyze:swift` |
 | Release (XcodeGen Framework) | `npm run build:release` / `build:release:clean` ([SPEC_CICD.md](./SPEC_CICD.md) §3.10) |
 | CI | GitHub Actions `Lint Docs`、`Swift Quality`、`Swift Test` (参照 PNG 再記録は `Record UI Snapshots`) |
 | Swift 静的解析 | `npm run lint:swift` (CI `lint-swift` と同一) |
 | ドキュメント lint | `npm run lint:docs` |
 | 見出しタグ付与 | `npm run docs:heading-tags` |
-| SPM 依存 (ncu 相当) | `npm run swift:ncu` / `swift:ncu:update` / `swift:install` ([SPEC_CICD.md](./SPEC_CICD.md) §3.11) |
+| SPM 依存 (ncu 相当) | `npm run swift:ncu` / `swift:ncu:update` / `swift:install`、補助 `swift:pin-diff` ([SPEC_CICD.md](./SPEC_CICD.md) §3.11、**v 付き tag** §3.11.1) |
 | バージョン / タグ前ゲート | `npm run version:sync` / `version:check`、`release:after-spm-update` / `release:before-tag-push` など ([SPEC_CICD.md](./SPEC_CICD.md) §3.12) |
-| SPM pin 差分 (補助) | `npm run swift:pin-diff` |
 
 ## 関連 `{@status:s-h021}`
 
