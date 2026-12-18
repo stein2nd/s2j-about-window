@@ -333,6 +333,12 @@ S2J ライブラリ共通の **4ワークフロー** 構成 ([S2J Cozy Brew](htt
 
 * 違反があるとジョブが失敗します。ローカルでも同一コマンドを推奨 (§3.9)。
 
+#### 2.5.4. Periphery と swiftly (ローカル) `{@spec_cicd:s2-5-4}`
+
+コンパイラの正本は **Xcode** (`xcode-select` / `xcrun`) です。`npm run lint:periphery` は [**`scripts/lint-periphery.sh`**](../scripts/lint-periphery.sh) 経由で Xcode toolchain と IndexStore を固定し、swiftly の PATH 優先に lint 成否が左右されないようにします (CI の `DYLD_LIBRARY_PATH` 設定と同型)。SPM は [`scripts/swift-deps.sh`](../scripts/swift-deps.sh) の `env -u TOOLCHAINS xcrun swift` です。
+
+ローカルでは **ログインシェル (Cursor の `zsh -l` 含む) と対話シェルで同じ `which swift`** になるよう `.zprofile` から `.zshrc` を読み、`.zshrc` 末尾で Xcode toolchain を PATH 先頭にします (S2J Cozy Brew の `docs/dependency_updates.md` Periphery 節と同趣旨)。`~/.swiftly/env.sh` で swiftly が `swift` を先頭にすると、`.swift-version` と未インストール toolchain で **`swift -version` が失敗し Periphery が abort (終了 `133`)** することがあります。swift.org 向けは `cd ~ && swiftly use …` とします。**リポ内で `swiftly use` すると `.swift-version` を書き換える** ので注意してください。
+
 ### 2.6. `record-macos` ジョブ (`record-ui-snapshots.yml`) `{@spec_cicd:s2-6}`
 
 #### 2.6.1. 概要 `{@spec_cicd:s2-6-1}`
@@ -450,7 +456,7 @@ S2J ライブラリ共通の **4ワークフロー** 構成 ([S2J Cozy Brew](htt
 | `npm run xcode:generate` | `xcodegen generate` (`Preview Content` の `DEVELOPMENT_ASSET_PATHS` を反映) |
 | `npm run lint:swiftlint` | SwiftLint (`Sources` / `Tests` / `SampleApp.swift` / `Package.swift`。`PreviewContent.swift` を含む) |
 | `npm run lint:swiftformat` | SwiftFormat lint |
-| `npm run lint:periphery` | Periphery (`retain_swift_ui_previews: true` で `PreviewProvider` / `PreviewContent` を保持) |
+| `npm run lint:periphery` | [`scripts/lint-periphery.sh`](../scripts/lint-periphery.sh) → `periphery scan --strict` (Xcode toolchain 固定。`retain_swift_ui_previews: true`) |
 | `npm run lint:swift` | 上記を直列実行 |
 | `npm run lint:build` | `SampleApp` スキームで **Debug 相当** のビルド確認 (Xcode デフォルトの DerivedData、`CODE_SIGNING_ALLOWED=NO`) |
 | `npm run analyze:swift` | `SampleApp` の静的解析 (`xcodebuild analyze`) |

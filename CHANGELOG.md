@@ -2,11 +2,24 @@
 
 ## unreleased
 
-## 3.0.18 - 2026-12-17
+## 3.0.19 - 2026-12-18
+
+### Added
+
+* `scripts/lint-periphery.sh`: Periphery を **Xcode toolchain** / IndexStore 固定で実行 (`DEVELOPER_DIR`、`DYLD_LIBRARY_PATH`、`env -u TOOLCHAINS`)。`swift-quality` CI と同型
 
 ### Fixed
 
-* `scripts/swift-deps.sh`: Maintenance Store 横展開: 外部 `.package` なしリポ向け `check` / `install`
+* `scripts/swift-deps.sh`: 外部 `.package` なしリポ ([S2J Maintenance Store](https://github.com/stein2nd/s2j-maintenance-store) 等) 向け: `check` は終了 **0**、`install` は `Package.resolved` 非生成でも成功
+
+### Changed
+
+* `package.json`: `lint:periphery` を `./scripts/lint-periphery.sh` 経由に変更 (swiftly PATH による終了 **133** 等を回避)
+* `docs/SPEC_CICD.md`: **§2.5.4** Periphery と swiftly (ローカル)、**§3.11** 依存なしリポの `check` / `install`、**§3.9** コマンド表の Periphery 行
+* `README.md` — `Package.swift` 依存例を `from: "3.0.19"`
+* `package.json` / `package-lock.json`: **3.0.19**
+
+## 3.0.18 - 2026-12-17
 
 ### Added
 
@@ -14,8 +27,6 @@
 * `scripts/swift-deps.sh` と `npm run swift:ncu` / `swift:ncu:update` / `swift:install`: SPM 依存の確認・更新 ([S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) 横展開。`xcrun swift`、`project.yml` から Xcode `Package.resolved` 同期、reset 失敗時の続行、`SWIFT_DEPS_SKIP_RESET`)
 
 ### Changed
-
-* `docs/SPEC_CICD.md`: **§3.11** — 上記挙動と Cozy Brew dependency_updates への参照
 
 * **SPM (テスト依存):** `swift-snapshot-testing` **1.19.7**、`ViewInspector` **0.10.5** (`Package.swift` / `Package.resolved`)
 * GitHub Actions: `update-snapshots.yml` を廃止し **`record-ui-snapshots.yml`** (Record UI Snapshots / ジョブ **`record-macos`**) に統一。artifact **`ui-snapshot-references`**
