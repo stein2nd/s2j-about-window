@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | パッケージ | [s2j-about-window](https://github.com/stein2nd/s2j-about-window) (Swift Package) |
-| リリース (npm / ドキュメント基準) | **3.0.19** |
+| リリース (npm / ドキュメント基準) | **3.0.20** |
 | SPM 最小 OS | [overview.md](./overview.md) (Package.swift 準拠) |
 | 主依存 (Markdown) | [Textual](https://github.com/gonzalezreal/textual) 0.5.0+ |
 
@@ -218,6 +218,8 @@
 | ドキュメント lint | `npm run lint:docs` |
 | 見出しタグ付与 | `npm run docs:heading-tags` |
 | SPM 依存 (ncu 相当) | `npm run swift:ncu` / `swift:ncu:update` / `swift:install` ([SPEC_CICD.md](./SPEC_CICD.md) §3.11) |
+| バージョン / タグ前ゲート | `npm run version:sync` / `version:check`、`release:after-spm-update` / `release:before-tag-push` など ([SPEC_CICD.md](./SPEC_CICD.md) §3.12) |
+| SPM pin 差分 (補助) | `npm run swift:pin-diff` |
 
 ## 関連 `{@status:s-h021}`
 

@@ -2,14 +2,14 @@
 
 Issue: [#17](https://github.com/stein2nd/s2j-about-window/issues/17) (**完了** — v2.0.13〜 v3.0.1で実装・受け入れ済み)
 
-ホストアプリケーションの About から、バンドル同梱の License / Acknowledgements 長文をオフライン表示する機能の仕様です。  
+ホスト・アプリケーションの About から、バンドル同梱の License / Acknowledgements 長文をオフライン表示する機能の仕様です。  
 設計上の決定経緯は [docs_mod/status.md](../docs_mod/status.md) を参照してください。
 
 ## 1. 目的とスコープ `{@legal_text_spec:s1}`
 
 ### 1.1. 目的 `{@legal_text_spec:s1-1}`
 
-ホストアプリケーションの About から、**アプリケーション・バンドルに同梱した長文テキスト** (アプリケーション自身の License、サードパーティ Acknowledgements) を、**オフラインで全文参照** できるようにします。
+ホスト・アプリケーションの About から、**アプリケーション・バンドルに同梱した長文テキスト** (アプリケーション自身の License、サードパーティ Acknowledgements) を、**オフラインで全文参照** できるようにします。
 
 * About 本文 (`MarkdownView`) は、短い説明・リンク集向けとし、GPL 全文などの長文は **別画面** で表示する。
 * License (本アプリケーションの利用条件) と Acknowledgements (サードパーティ・クレジット) は **UI 上も、データ上も、分離** する。
@@ -246,7 +246,7 @@ onot 等が生成する **GFM 表**・見出し・コードフェンス付きラ
 
 ## 9. 利用側の組込み例 `{@legal_text_spec:s9}`
 
-ホストアプリケーション:
+ホスト・アプリケーション:
 
 1. Xcode で `LICENSE` (拡張子なしまたは `.txt`) をターゲットに Copy Bundle Resources。
 2. 任意で `ACKNOWLEDGEMENTS.md` を同梱。

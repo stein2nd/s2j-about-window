@@ -2,6 +2,20 @@
 
 ## unreleased
 
+## 3.0.20 - 2026-12-18
+
+### Added
+
+* `scripts/sync-package-version.mjs`、`release-milestones.sh`、`spm-pin-diff.sh`、`release-commit-lib.sh`、`refresh-committed-xcodeproj.sh`、`check-release-working-tree.sh` と対応する `npm run version:*` / `release:*` / `swift:pin-diff` (Cozy Brew 横展開。Ack、`.app` zip なし)
+* `scripts/build-release.sh`: 成功後に `refresh-committed-xcodeproj.sh` を実行
+
+### Changed
+
+* `docs/SPEC_CICD.md`: **§3.12** バージョン同期・リリース・マイルストーン、**§3.10** 後処理、**§3.9** / **§7** 追記
+* `docs/SPEC.md` / `docs/specs.md` / `docs/SPEC_STRUCTURE.md` / `docs/status.md` / `README.md`: 上記スクリプトと **§3.12** への参照
+* `README.md` — `Package.swift` 依存例を `from: "3.0.20"`
+* `package.json` / `package-lock.json`: **3.0.20**
+
 ## 3.0.19 - 2026-12-18
 
 ### Added

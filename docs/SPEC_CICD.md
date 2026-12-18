@@ -463,6 +463,8 @@ S2J ライブラリ共通の **4ワークフロー** 構成 ([S2J Cozy Brew](htt
 | `npm run build:release` | `scripts/build-release.sh` — `S2JAboutWindow-macOS` を **Release** で `build/DerivedData` に出力 |
 | `npm run build:release:clean` | 上記の前に `build/DerivedData` を削除 (フル Release。SPM checkouts の掃除を含む) |
 | `npm run swift:ncu` / `swift:ncu:update` / `swift:install` | SPM 依存の確認・更新・クリーン resolve (`scripts/swift-deps.sh`。§3.11) |
+| `npm run swift:update` / `swift:resolve` / `swift:show-deps` | `swift package` 直たたき (補助。§3.11) |
+| `npm run version:*` / `release:*` / `swift:pin-diff` | バージョン同期、リリース、マイルストーン (§3.12) |
 | `swift test` | macOS: XCTest + Snapshot (`AboutViewSnapshotTests`)。参照 PNG の正本記録は **`record-ui-snapshots` / `record-macos`** (§2.6)。手元のみの更新は `__Snapshots__/` をコミット |
 
 **iOS テスト** (`test-ios` ジョブ): `xcodegen` 後に `xcodebuild test` でテストバンドルを実行。`project.yml` の `S2JAboutWindowTests-iOS` は ViewInspector に依存し、`AboutSheetInspectorTests` を含む。スナップショット (`AboutViewSnapshotTests`) は macOS の `swift test` のみ (iOS ターゲットからソース除外)。ライブラリ側は `aboutSheet` を View 直下 `.sheet` で実装し、ViewInspector が sheet を走査できる構造を維持する (v3.0.7)。
@@ -480,8 +482,9 @@ S2J ライブラリ共通の **4ワークフロー** 構成 ([S2J Cozy Brew](htt
 | 成果物 | `build/DerivedData/Build/Products/Release/S2JAboutWindow.framework` |
 | 署名 | `CODE_SIGNING_ALLOWED=NO` (`lint:build` と同様) |
 | 前処理 | `project.yml` があるとき `xcodegen generate` |
+| 後処理 | 成功後 [`refresh-committed-xcodeproj.sh`](../scripts/refresh-committed-xcodeproj.sh) があれば実行 (§3.12.2) |
 
-`lint:build` は **SampleApp** の手早いビルド確認、`build:release` は **Framework の Release** と **リポジトリ内 DerivedData** の組み合わせです。日常のコミット前は `lint:swift` / `test:local` を優先し、`build:release:clean` はタグ前・リリース検証向けとします。
+`lint:build` は **SampleApp** の手早いビルド確認、`build:release` は **Framework の Release** と **リポジトリ内 DerivedData** の組み合わせです。日常のコミット前は `lint:swift` / `test:local` を優先し、`build:release:clean` はタグ前・リリース検証向けとします。タグ前ゲートの一覧は **§3.12** を参照します。
 
 ### 3.11. SPM 依存の確認・更新 (`swift-deps.sh`) `{@spec_cicd:s3-11}`
 
@@ -504,6 +507,66 @@ npm の `ncu` / `npm install` に相当する SPM 用スクリプトです ([S2J
 **`.build` ロック**: `.build` 使用中 (`lsof`) のときは **reset を試さず** `update` のみ。reset 失敗時も同様に続行 (swift の `error:` はデフォルトで抑制、`SWIFT_DEPS_VERBOSE=1` で表示)。完全クリーンは `rm -rf .build` 後に再実行。`SWIFT_DEPS_SKIP_RESET=1` で常に reset 省略。
 
 **依存なしリポ向け (全 S2J 共通):** `Package.swift` に `.package(` がない場合 ([s2j-maintenance-store](https://github.com/stein2nd/s2j-maintenance-store) など)、SPM は `Package.resolved` を生成しません。`check` は終了コード **0**、`install` は完了のみ。詳細は [Cozy Brew dependency_updates § `check` / `install`](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) を参照。
+
+**補助コマンド** (`package.json`): `swift:update` / `swift:resolve` / `swift:show-deps` は `swift package` の直たたきです。日常は **§3.11** の `swift-deps.sh` 経由を推奨します。
+
+### 3.12. バージョン同期とリリース・マイルストーン (SPM ライブラリ) `{@spec_cicd:s3-12}`
+
+[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) の macOS アプリケーション向け `release:*` / `version:*` と同型です。本リポは **Ack パイプラインなし** (`ack.config.json` なし)、**`.xcodeproj` は Git 非追跡** (`*.xcodeproj` は `.gitignore`) の SPM ライブラリ向けに差分があります。
+
+#### 3.12.1. バージョン同期 `{@spec_cicd:s3-12-1}`
+
+| npm スクリプト | 実体 | 内容 |
+| --- | --- | --- |
+| `npm run version:sync` | [`sync-package-version.mjs`](../scripts/sync-package-version.mjs) | `package.json` の `version` (と任意の `buildNumber`) を `project.yml` 全ターゲットの `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` に書き込み → `xcodegen generate` |
+| `npm run version:check` | 同上 `--check` | 不一致なら終了コード **1** (`release:before-tag-push` で使用) |
+| `npm run version:bump-build` | 同上 `--bump-build` | 同一 semver で Xcode ビルド番号だけ +1 (本リポは通常は semver のみ) |
+
+リリース番号の正本は **`package.json` の `version`** です。`README.md` の SPM `from:` 例と `CHANGELOG.md` も同じ番号にそろえます。
+
+#### 3.12.2. XcodeGen の正規化と commit 候補 `{@spec_cicd:s3-12-2}`
+
+`xcodebuild` 後に `project.pbxproj` が汚れるリポでは pbxproj を `project.yml` に戻します。本リポは **生成物をコミットしない** ため、[`refresh-committed-xcodeproj.sh`](../scripts/refresh-committed-xcodeproj.sh) は **`npm run xcode:generate` で再生成するだけ** です ([`release-commit-lib.sh`](../scripts/release-commit-lib.sh) 共通)。
+
+| npm スクリプト | 内容 |
+| --- | --- |
+| `npm run release:refresh-xcodeproj` | 上記再生成を単体実行 |
+| `npm run release:check-commit-paths` | [`check-release-working-tree.sh`](../scripts/check-release-working-tree.sh) `--suggest` — リリースに含めるべき追跡パスの未コミット差分と `git add` 候補を表示 |
+
+**タグ前の追跡パス (本リポ):** `project.yml`、`package.json`、`CHANGELOG.md`、`Package.resolved` (および `ack.config` 出力があればそのパス)。`.xcodeproj` は対象外。`Package.swift` / `package-lock.json` / `README.md` は手動で同じ commit に含める。
+
+[`build-release.sh`](../scripts/build-release.sh) 成功後も、存在すれば `refresh-committed-xcodeproj.sh` を実行します (§3.10)。
+
+#### 3.12.3. マイルストーン npm スクリプト `{@spec_cicd:s3-12-3}`
+
+実体は [`release-milestones.sh`](../scripts/release-milestones.sh) です。
+
+| npm スクリプト | マイルストーン | 主なステップ |
+| --- | --- | --- |
+| `npm run release:after-spm-update` | `after-spm-update` | `swift:ncu` → `xcode:generate` → `lint:build` → xcodeproj 正規化 |
+| `npm run release:before-release-build` | `before-release-build` | `version:check` → `swift:ncu` |
+| `npm run release:after-release-build` | `after-release-build` | (Ack スキップ) → `release:check-commit-paths` |
+| `npm run release:build-distribution` | `build-distribution` | `build:release` → (Ack スキップ) → commit 候補表示 |
+| `npm run release:before-tag-push` | `before-tag-push` | `version:check` → `swift:ncu` → `lint:docs` → 追跡パスがクリーンであること |
+
+`upload-github-release` マイルストーンは **macOS .app 配布リポ専用** で、本リポの `package.json` には載せません。
+
+#### 3.12.4. SPM pin の差分表示 `{@spec_cicd:s3-12-4}`
+
+| npm スクリプト | 実体 | 内容 |
+| --- | --- | --- |
+| `npm run swift:pin-diff` | [`spm-pin-diff.sh`](../scripts/spm-pin-diff.sh) | `Package.resolved` (および生成済み Xcode 内のコピー) の Git diff と identity 単位の要約。`swift:ncu:update` 後の CHANGELOG 追記の補助 |
+
+#### 3.12.5. 推奨フロー (タグ / GitHub Release) `{@spec_cicd:s3-12-5}`
+
+1. **SPM 更新:** `npm run swift:ncu:update` (必要なら `npm run swift:pin-diff`)
+2. **ゲート:** `npm run release:after-spm-update` → `npm run test:local`
+3. **バージョン:** `package.json` の `version` を上げる → `npm run version:sync` → `CHANGELOG.md` / `README.md` の `from:` を更新
+4. **コミット:** `Package.swift` / `Package.resolved` など差分を commit
+5. **配布スモーク (任意):** `npm run release:before-release-build` → `npm run release:build-distribution`
+6. **タグ前:** `npm run release:before-tag-push` → `git tag vX.Y.Z` → push と GitHub Release
+
+正本の手順・横展開先は [Cozy Brew `docs/dependency_updates.md`](https://github.com/stein2nd/s2j-cozy-brew/blob/main/docs/dependency_updates.md) のリリース節を参照します。
 
 ## 4. テスト・カバレッジ `{@spec_cicd:s4}`
 
@@ -568,6 +631,7 @@ npm の `ncu` / `npm install` に相当する SPM 用スクリプトです ([S2J
   * 汎用的で、他の Swift Package Manager プロジェクトでも使用可能
   * プラットフォーム専用スキームの自動選択の機能
   * シミュレーター管理の改善 (デバイス ID の取得、起動状態の確認)
+  * リリース補助: `lint-periphery.sh`、`swift-deps.sh`、`sync-package-version.mjs`、`release-milestones.sh` / `spm-pin-diff.sh` / `release-commit-lib.sh` (§3.12。Cozy Brew 横展開)
 
 ### 7.2. 実装完了率 `{@spec_cicd:s7-2}`
 

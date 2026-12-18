@@ -74,7 +74,7 @@ Add the following to your `Package.swift` file.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.0.19")
+    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.0.20")
 ]
 ```
 
@@ -601,6 +601,7 @@ This project follows the standard Swift Package Manager structure.
 * `Package.swift` — SPM (Textual; for testing: SnapshotTesting / ViewInspector)
 * `project.yml` — XcodeGen (`npm run xcode:generate`, ViewInspector for iOS testing)
 * `scripts/build-release.sh` — Builds the Release Framework to `build/DerivedData` (`npm run build:release`)
+* `scripts/release-milestones.sh` and others — Pre-gate and pre-tag checks after SPM updates (`npm run release:*`, `version:*`). Specifications are in [docs/SPEC_CICD.md](docs/SPEC_CICD.md) §3.12
  -->
 
 * `Sources/S2JAboutWindow/` — `AboutWindow` / `AboutView` / `AboutContentView` / `MarkdownView` / `LegalText*` / `Extensions.swift` ほか
@@ -609,6 +610,7 @@ This project follows the standard Swift Package Manager structure.
 * `Package.swift` — SPM (Textual; テスト用 SnapshotTesting / ViewInspector)
 * `project.yml` — XcodeGen (`npm run xcode:generate`、iOS テスト用 ViewInspector)
 * `scripts/build-release.sh` — Release Framework を `build/DerivedData` にビルド (`npm run build:release`)
+* `scripts/release-milestones.sh` ほか — SPM 更新後のゲート・タグ前チェック (`npm run release:*`、`version:*`)。仕様は [docs/SPEC_CICD.md](docs/SPEC_CICD.md) §3.12
 
 ### Setting Up Development Environment
 
@@ -673,10 +675,10 @@ The preview text is located in `Preview Content/*.md` in the root directory of t
 ### Building and Testing
 
 <!-- 
-The official distribution is **SPM**. The XcodeGen project is a **development** path for Canvas, `SampleApp`, snapshots, and ViewInspector. `npm run lint:build` is for quickly building **SampleApp** for verification purposes, while `npm run build:release` outputs the **Release** version of `S2JAboutWindow.framework` to `build/DerivedData` at the root of the repository (scheme `S2JAboutWindow-macOS`, `scripts/build-release.sh`). This is the same location for DerivedData as in the Release build of [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew). `build:release:clean` deletes `build/DerivedData` beforehand (the SPM checkouts within it will also be deleted). This is intended for use before tagging and before host integration. The official specification is [docs/SPEC_CICD.md](docs/SPEC_CICD.md) §3.10.
+The official distribution is **SPM**. The XcodeGen project is a **development** path for Canvas, `SampleApp`, snapshots, and ViewInspector. `npm run lint:build` is for quickly building **SampleApp** for verification purposes, while `npm run build:release` outputs the **Release** version of `S2JAboutWindow.framework` to `build/DerivedData` at the root of the repository (scheme `S2JAboutWindow-macOS`, `scripts/build-release.sh`). This is the same location for DerivedData as the Release build of [S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew). `build:release:clean` deletes `build/DerivedData` beforehand (the SPM checkouts within it will also be deleted). This is intended for use before tagging and before host integration. For Framework builds, see [docs/SPEC_CICD.md](docs/SPEC_CICD.md) §3.10; for **version synchronization and `release:*` milestones**, see §3.12.
  -->
 
-配布の正本は **SPM** です。XcodeGen プロジェクトは Canvas、`SampleApp`、スナップショット、ViewInspector 用の **開発用** 経路です。`npm run lint:build` は **SampleApp** を手早くビルドする確認向け、`npm run build:release` は **Release** の `S2JAboutWindow.framework` をリポジトリ直下 `build/DerivedData` に出力します (スキーム `S2JAboutWindow-macOS`、`scripts/build-release.sh`)。[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) の Release ビルドと同じ DerivedData の置き場です。`build:release:clean` はその前に `build/DerivedData` を削除します (配下の SPM checkouts も消えます)。タグ前・ホスト取り込み前向けです。仕様の正本は [docs/SPEC_CICD.md](docs/SPEC_CICD.md) §3.10です。
+配布の正本は **SPM** です。XcodeGen プロジェクトは Canvas、`SampleApp`、スナップショット、ViewInspector 用の **開発用** 経路です。`npm run lint:build` は **SampleApp** を手早くビルドする確認向け、`npm run build:release` は **Release** の `S2JAboutWindow.framework` をリポジトリ直下 `build/DerivedData` に出力します (スキーム `S2JAboutWindow-macOS`、`scripts/build-release.sh`)。[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) の Release ビルドと同じ DerivedData の置き場です。`build:release:clean` はその前に `build/DerivedData` を削除します (配下の SPM checkouts も消えます)。タグ前・ホスト取り込み前向けです。Framework ビルドは [docs/SPEC_CICD.md](docs/SPEC_CICD.md) §3.10、**バージョン同期・`release:*` マイルストーン** は §3.12です。
 
 ```zsh
 # SPM (Official distribution version / Derived from the CI release build)
@@ -703,6 +705,12 @@ npm run build:release:clean
 npm run swift:ncu
 npm run swift:ncu:update
 npm run swift:install
+npm run swift:pin-diff          # optional: summarize Package.resolved diff
+
+# Release milestones (after SPM bump; see docs/SPEC_CICD.md §3.12)
+npm run release:after-spm-update
+npm run version:sync            # after editing package.json version
+npm run release:before-tag-push # before git tag / GitHub Release
 ```
 
 <!-- 
