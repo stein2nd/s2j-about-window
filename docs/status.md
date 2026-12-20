@@ -1,13 +1,13 @@
 # S2J About Window - 実装状況
 
-最終更新: 2026-12-20 (リリース **3.0.22**)
+最終更新: 2026-12-20 (リリース **3.0.23**)
 
 ## 概要 `{@status:s-h001}`
 
 | 項目 | 内容 |
 | --- | --- |
 | パッケージ | [s2j-about-window](https://github.com/stein2nd/s2j-about-window) (Swift Package) |
-| リリース (npm / ドキュメント基準) | **3.0.22** |
+| リリース (npm / ドキュメント基準) | **3.0.23** |
 | SPM 最小 OS | [overview.md](./overview.md) (Package.swift 準拠) |
 | 主依存 (ランタイム) | [Textual](https://github.com/gonzalezreal/textual) `from: 0.5.0` |
 | テスト依存 (SPM) | [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) 1.19.7+、[ViewInspector](https://github.com/nalexn/ViewInspector) 0.10.5+ (`Package.swift` / `Package.resolved`) |
@@ -204,6 +204,7 @@
 | 3.0.20 | `version:*` / `release:*` / `swift:pin-diff`、SPEC §3.12 |
 | 3.0.21 | `swift-deps` の **v 付き tag** 対応、§3.11.1、運用ドキュメント同期 |
 | 3.0.22 | `build-index-for-periphery`、`lint:swift` パイプライン、LICENSE 著作権行 |
+| 3.0.23 | `sync-package-lock-version`、`version:sync` で lock ルート版追随 |
 
 ## 進行中・短期 Backlog `{@status:s-backlog}`
 

@@ -531,8 +531,8 @@ upstream が `v` のみ・数値のみの tag を混在させていても、`swi
 
 | npm スクリプト | 実体 | 内容 |
 | --- | --- | --- |
-| `npm run version:sync` | [`sync-package-version.mjs`](../scripts/sync-package-version.mjs) | `package.json` の `version` (と任意の `buildNumber`) を `project.yml` 全ターゲットの `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` に書き込み → `xcodegen generate` |
-| `npm run version:check` | 同上 `--check` | 不一致なら終了コード **1** (`release:before-tag-push` で使用) |
+| `npm run version:sync` | [`sync-package-version.mjs`](../scripts/sync-package-version.mjs) | `package.json` の `version` (と任意の `buildNumber`) を `project.yml` 全ターゲットの `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` に書き込み → `xcodegen generate`。**`package-lock.json` ルート版** も追随 ([`sync-package-lock-version.mjs`](../scripts/sync-package-lock-version.mjs)) |
+| `npm run version:check` | 同上 `--check` | `project.yml` / **lock ルート版** の不一致なら終了コード **1** (`release:before-tag-push` で使用) |
 | `npm run version:bump-build` | 同上 `--bump-build` | 同一 semver で Xcode ビルド番号だけ +1 (本リポは通常は semver のみ) |
 
 リリース番号の正本は **`package.json` の `version`** です。`README.md` の SPM `from:` 例と `CHANGELOG.md` も同じ番号にそろえます。

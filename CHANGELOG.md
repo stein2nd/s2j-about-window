@@ -2,6 +2,19 @@
 
 ## unreleased
 
+## 3.0.23 - 2026-12-20
+
+### Added
+
+* `scripts/sync-package-lock-version.mjs`: `package-lock.json` ルートの `version` / `packages[""].version` を `package.json` に追随 (Syft / Ack 向け)
+
+### Changed
+
+* `scripts/sync-package-version.mjs`: `version:sync` / `version:check` で上記 lock 同期・検証
+* `docs/SPEC_CICD.md`: **§3.12.1** `version:*` の lock 追随を追記
+* `README.md`: `Package.swift` 依存例を `from: "3.0.23"`
+* `package.json` / `package-lock.json` / `project.yml`: **3.0.23** (`version:sync`)
+
 ## 3.0.22 - 2026-12-20
 
 ### Added
