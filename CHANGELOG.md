@@ -2,6 +2,19 @@
 
 ## unreleased
 
+## 3.0.22 - 2026-12-20
+
+### Added
+
+* `scripts/build-index-for-periphery.sh` と `npm run lint:build-index-for-periphery`: Periphery 用 Index Store を `xcodebuild` で生成 (`.periphery.yml` の project / 先頭 Scheme。Cozy Brew 横展開)。`lint:swift` の Periphery 直前に実行
+
+### Changed
+
+* `LICENSE`: GPL テンプレートの著作権プレースホルダを **Copyright (C) 2024 Koutarou Ishikawa** に更新
+* `package.json`: `lint:swift` に `lint:build-index-for-periphery` を挿入
+* `README.md` — `Package.swift` 依存例を `from: "3.0.22"`
+* `package.json` / `package-lock.json` / `project.yml`: **3.0.22**
+
 ## 3.0.21 - 2026-12-18
 
 ### Changed
