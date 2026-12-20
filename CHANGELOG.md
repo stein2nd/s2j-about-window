@@ -10,7 +10,7 @@
 
 ### Changed
 
-* `LICENSE`: GPL テンプレートの著作権プレースホルダを **Copyright (C) 2024 Koutarou Ishikawa** に更新
+* `LICENSE`: GPL テンプレートの著作権プレースホルダを、著者名に置換
 * `package.json`: `lint:swift` に `lint:build-index-for-periphery` を挿入
 * `README.md` — `Package.swift` 依存例を `from: "3.0.22"`
 * `package.json` / `package-lock.json` / `project.yml`: **3.0.22**
