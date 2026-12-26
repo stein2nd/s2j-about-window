@@ -56,7 +56,7 @@ macOS の **クラシック About パネル** に近い情報密度とレイア�
 | --- | --- | --- |
 | AHP-01 | **Must** | デフォルトの `AboutView` 初期化は **現行レイアウト (`vertical`) のまま** 振る舞いが変わらない (既存スナップショット・利用側互換)。 |
 | AHP-02 | **Should** | `AboutHeaderStyle` (仮) で `.vertical` / `.classicHorizontal` を選択できる。 |
-| AHP-03 | **Should** | `showBuildNumber: Bool` (または `versionDisplay: .marketingOnly \| .marketingAndBuild`) で `Version 1.0.23 (4)` 形式を表示できる。ビルド源は `CFBundleVersion`、上書き文字列も可。 |
+| AHP-03 | **Should** | `showBuildNumber: Bool` (または `versionDisplay: .marketingOnly \| .marketingAndBuild`) で `Version 1.0.23 (4)` 形式を表示できる。ビルド源は `CFBundleVersion`、オーバーライト文字列も可。 |
 | AHP-04 | **Should** | `iconSideLength: CGFloat?` でアイコン辺長を指定できる。未指定時はスタイルごとのデフォルト (vertical: 64、classic: 128)。 |
 | AHP-05 | **Could** | `supportIdentifier: String?` をヘッダーに1行表示 (ラベルはローカライズ、例: `UUID:` / 汎用 `Identifier:`)。 |
 | AHP-06 | **Could** | `headerAccessoryImageName: String?` + `accessoryBundle: Bundle` で、アイコン下またはメタ列内に画像を表示。 |

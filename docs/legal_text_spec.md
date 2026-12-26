@@ -197,6 +197,8 @@ flowchart TD
 
 管理場所: 既存どおり `Sources/S2JAboutWindow/Resources/*.lproj/Localizable.strings` (将来 `.xcstrings` 移行は COMMON_SPEC に従う)。
 
+License / Acknowledgements **本文** をどこまで翻訳するか (GPL 英文維持、生成 `ACKNOWLEDGEMENTS.md` はそのまま表示、About への日本語前置きの切り出し) は [localization_spec.md](./localization_spec.md) を正本とします。
+
 ## 6. MarkdownView との境界 `{@legal_text_spec:s6}`
 
 About 本文から `[License](https://…)` を削除するかは **利用側の判断** とします。ライブラリは、バンドルボタンを出すだけでもよいとします。

@@ -11,7 +11,7 @@
 | [requirements.md](./requirements.md) | 機能要件・非機能要件 (Must/Should/Could) の詳細 (※将来分離時はここに集約) |
 | [api_spec.md](./api_spec.md) | 公開 API の契約 (AboutWindow / AboutView / aboutSheet / aboutPopover) (※将来分離時) |
 | [content_spec.md](./content_spec.md) | コンテンツ形式 (Markdown の扱い、フォールバック) (※将来分離時) |
-| [localization_spec.md](./localization_spec.md) | ローカライズ (キー一覧、`Bundle.module`、`AboutDefault.md`) (※将来分離時) |
+| [localization_spec.md](./localization_spec.md) | ローカライズ・翻訳指針 (UI ラベルと本文、About 前置き) |
 | [platform_spec.md](./platform_spec.md) | プラットフォーム別挙動 (macOS / iPadOS) (※将来分離時) |
 | [legal_text_spec.md](./legal_text_spec.md) | バンドル同梱 License / Acknowledgements 表示 ([Issue #17](https://github.com/stein2nd/s2j-about-window/issues/17) 完了・2.0.13〜3.0.1) |
 | [about_header_panel_spec.md](./about_header_panel_spec.md) | About ヘッダーパネル (`classicHorizontal` / build / `primaryLink`) — [Issue #18](https://github.com/stein2nd/s2j-about-window/issues/18) 完了・3.0.11 |

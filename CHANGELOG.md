@@ -2,6 +2,21 @@
 
 ## unreleased
 
+## 3.0.24 - 2026-12-26
+
+### Added
+
+* `docs/localization_spec.md`: About / License / Acknowledgements のローカライズ・翻訳指針 (UI ラベルと本文、生成との分離、About 前置きの切り出し)。`docs_mod/localization_spec.md` は正本への索引
+* `README.md`: **Generation Pipeline** (ホスト CI での `ACKNOWLEDGEMENTS.md` 生成と本ライブラリの表示責務、Mermaid、Syft → Ack ツール表)。**Localization** 直下に About / License / Ack 向け翻訳ガイド
+
+### Changed
+
+* `docs/legal_text_spec.md` §5.3: 本文の翻訳方針は `localization_spec.md` を正本とする旨を追記
+* `docs/specs.md` / `docs/overview.md`: `localization_spec.md` の説明とリンクを更新
+* 仕様一式: 利用側の「上書き」表記を **オーバーライト** に統一 (`SPEC.md` / `SPEC_CICD.md` / `SPEC_STRUCTURE.md` / `about_header_panel_spec.md` / `status.md`)
+* `README.md`: `Package.swift` 依存例を `from: "3.0.24"`
+* `package.json` / `package-lock.json` / `project.yml` / `docs/status.md`: **3.0.24** (`version:sync`)
+
 ## 3.0.23 - 2026-12-20
 
 ### Added

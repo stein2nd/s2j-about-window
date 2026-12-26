@@ -71,7 +71,7 @@
 * **詳細**:
   * 英語 (en) と日本語 (ja) のローカライゼーションが必須です。
   * `Bundle.module` 経由で `Localizable.strings` を読み込みます。
-  * デフォルト Markdown コンテンツ (`AboutDefault.md`) を用意し、利用側で上書き可能にします。
+  * デフォルト Markdown コンテンツ (`AboutDefault.md`) を用意し、利用側でオーバーライト可能にします。
 
 #### 2.1.5. ダークモード対応機能 `{@spec:s2-1-5}`
 
@@ -357,7 +357,7 @@
 
 * ローカライズ対応は、必須 (英語・日本語) の為、Base、English、Japanese を初期追加します。(✅100% 実装完了)
 * `Bundle.module` 経由で `Localizable.strings` を読み込みます (SwiftPM の `resources: [.process("Resources")]`)。(✅100% 実装完了)
-* Markdown のデフォルト文書 (`AboutDefault.md`) を用意し、利用側で上書き可能にします。(✅100% 実装完了)
+* Markdown のデフォルト文書 (`AboutDefault.md`) を用意し、利用側でオーバーライト可能にします。(✅100% 実装完了)
 * 文字列キー例: `"About.Title"`、`"About.NoDescription"`、`"About.Copyright"`、`"About.Close"`、`"About.Version"`、リーガル用 `About.License.Button` 等 (✅100% 実装完了)
 
 ## 5. デザイン規約 `{@spec:s5}`

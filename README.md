@@ -74,7 +74,7 @@ Add the following to your `Package.swift` file.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.0.23")
+    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.0.24")
 ]
 ```
 
@@ -248,6 +248,53 @@ let rtf = "{\\rtf1\\ansi\\b About\\b0\\line Sample text}"
 AboutView(content: rtf, contentType: .rtf)
 ```
 
+## Generation Pipeline
+
+<!-- 
+The **pre-generated `ACKNOWLEDGEMENTS.md`** referenced by `acknowledgementsResourceName` is created during the host app's **CI/build** process. This library (`S2JAboutWindow`) does not execute the generation chain; it simply **displays the Markdown included in the App Bundle from the About screen** ([`docs/legal_text_spec.md`](docs/legal_text_spec.md) §1.2, [`docs/localization_spec.md`](docs/localization_spec.md) §1).
+ -->
+
+`acknowledgementsResourceName` で指す **生成済み `ACKNOWLEDGEMENTS.md`** は、ホストアプリの **CI / ビルド** で作ります。本ライブラリ (`S2JAboutWindow`) は生成チェーンを実行せず、**App Bundle に同梱された Markdown を About から表示する** だけです ([`docs/legal_text_spec.md`](docs/legal_text_spec.md) §1.2、[`docs/localization_spec.md`](docs/localization_spec.md) §1)。
+
+```mermaid
+flowchart LR
+  subgraph hostCI["Host CI / Build (Not the responsibility of this library)"]
+    syft["Syft (S2J fork)"]
+    feluda["Feluda (optional)"]
+    notice["S2J OSS Notice"]
+    ackgen["S2J Acknowledgements"]
+    artifact["ACKNOWLEDGEMENTS.md"]
+    syft --> feluda --> notice --> ackgen --> artifact
+  end
+  subgraph display["This Library (View Only)"]
+    bundle["Copy Bundle Resources"]
+    about["AboutView / LegalText*"]
+    artifact -->|"acknowledgementsResourceName"| bundle --> about
+  end
+```
+
+<!-- 
+The full text of the license is not included in the generation pipeline. Include the repository’s `LICENSE` file in the bundle and reference it using `licenseResourceName`. There is no registrar for the admin interface help tab, as shown in the [S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab). About: Click the button in the footer to open **.sheet on macOS** or **a push notification on iOS** ([`docs/legal_text_spec.md`](docs/legal_text_spec.md) §5.2).
+ -->
+
+License 全文は生成パイプラインの対象外です。リポジトリの `LICENSE` をバンドルに含め、`licenseResourceName` で参照します。[S2J WP Help Tab](https://github.com/stein2nd/s2j-wp-help-tab) のように管理画面ヘルプタブ用レジストラはありません。About フッターのボタンから **macOS は `.sheet`**、**iOS は push** で開きます ([`docs/legal_text_spec.md`](docs/legal_text_spec.md) §5.2)。
+
+<!-- 
+| Level | Tool | Notes |
+| --- | --- | --- |
+| 1 | [Syft (S2J fork)](https://github.com/stein2nd/syft/tree/s2j/gpl-appendix-copyright-marker) | SBOM / Dependency Scan |
+| 2 | [Feluda](https://github.com/anistark/feluda) | **Optional** (Can be omitted based on host policy) |
+| 3 | [S2J OSS Notice](https://github.com/stein2nd/s2j-oss-notice) | Notice formatting |
+| 4 | [S2J Acknowledgements](https://github.com/stein2nd/s2j-acknowledgements) | `ACKNOWLEDGEMENTS.md` output |
+ -->
+
+| 段 | ツール | 備考 |
+| --- | --- | --- |
+| 1 | [Syft (S2J fork)](https://github.com/stein2nd/syft/tree/s2j/gpl-appendix-copyright-marker) | SBOM / 依存スキャン |
+| 2 | [Feluda](https://github.com/anistark/feluda) | **任意** (ホスト方針で省略可) |
+| 3 | [S2J OSS Notice](https://github.com/stein2nd/s2j-oss-notice) | Notice 整形 |
+| 4 | [S2J Acknowledgements](https://github.com/stein2nd/s2j-acknowledgements) | `ACKNOWLEDGEMENTS.md` 出力 |
+
 ## Localization
 
 <!-- 
@@ -264,6 +311,26 @@ You can add your own localization by including a `Localizable.strings` file in t
  -->
 
 アプリケーション・バンドルに `Localizable.strings` ファイルを追加することで、独自のローカライズを追加できます。
+
+### Translation Guidelines for About / License / Acknowledgements
+
+<!-- 
+* **UI labels** (License… / Acknowledgements buttons, sheet and push headers): **Translation recommended** in `Localizable.strings` (this package includes `en` and `ja`). On macOS, it is customary to label the License button as **“License…”** (with an ellipsis).
+* **License text** (`LICENSE`, etc.): **Leave as is in English** (GPL original text; do not replace with unofficial translations).
+* **Acknowledgments text** (`ACKNOWLEDGEMENTS.md`, etc.): **Leave the generated output as is** (maintain English and mixed languages).
+* **About text**: The host **may translate this for each locale** (or use the original English text). Japanese explanations for the Acknowledgments tab should be included as a **preface at the end of the About section**; do not modify the generated files.
+ -->
+
+* **UI ラベル** (License… / Acknowledgements ボタン、シート、push 見出し): `Localizable.strings` で **翻訳推奨** (本パッケージは `en` / `ja` 同梱)。macOS では License ボタンは **「License…」** (省略記号付き) が慣習です。
+* **License 本文** (`LICENSE` 等): **英文のまま** (GPL 正本。非公式翻訳に差し替えない)。
+* **Acknowledgements 本文** (`ACKNOWLEDGEMENTS.md` 等): **生成成果物をそのまま** (英語・混在を維持)。
+* **About 本文**: ホストが **ロケールごとに翻訳してよい** (あるいは英文正本)。謝辞タブ向けの日本語説明は **About 末尾に前置き** として載せ、生成ファイルは触らない。
+
+<!-- 
+Details and example images: [`docs/localization_spec.md`](./docs/localization_spec.md).
+ -->
+
+詳細とイメージ例: [`docs/localization_spec.md`](./docs/localization_spec.md)。
 
 ## Customization
 
@@ -284,7 +351,7 @@ Your default about content here.
 ### Styling
 
 <!-- 
-The “About” window automatically adapts to the application's appearance, including support for dark mode.
+The "About" window automatically adapts to the application's appearance, including support for dark mode.
  -->
 
 About ウィンドウは、ダークモード対応を含め、アプリケーションの見た目に自動的に適応します。
@@ -756,10 +823,10 @@ We welcome your contributions. Please follow these steps:
 ## Contributors & Developers
 
 <!-- 
-**“S2J About Window”** is open-source software. The following individuals have contributed to this plugin:
+**S2J About Window** is open-source software. The following individuals have contributed to this plugin:
  -->
 
-**"S2J About Window"** はオープンソース・ソフトウェアです。以下の皆様がこのプラグインに貢献しています。
+**S2J About Window** はオープンソース・ソフトウェアです。以下の皆様がこのプラグインに貢献しています。
 
 <!-- 
 * **Developer**: Koutarou ISHIKAWA

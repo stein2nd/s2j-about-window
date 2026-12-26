@@ -1,13 +1,13 @@
 # S2J About Window - 実装状況
 
-最終更新: 2026-12-20 (リリース **3.0.23**)
+最終更新: 2026-12-26 (リリース **3.0.24**)
 
 ## 概要 `{@status:s-h001}`
 
 | 項目 | 内容 |
 | --- | --- |
 | パッケージ | [s2j-about-window](https://github.com/stein2nd/s2j-about-window) (Swift Package) |
-| リリース (npm / ドキュメント基準) | **3.0.23** |
+| リリース (npm / ドキュメント基準) | **3.0.24** |
 | SPM 最小 OS | [overview.md](./overview.md) (Package.swift 準拠) |
 | 主依存 (ランタイム) | [Textual](https://github.com/gonzalezreal/textual) `from: 0.5.0` |
 | テスト依存 (SPM) | [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) 1.19.7+、[ViewInspector](https://github.com/nalexn/ViewInspector) 0.10.5+ (`Package.swift` / `Package.resolved`) |
@@ -158,7 +158,7 @@
 
 * [x] 仕様確定 (`docs/about_header_panel_spec.md` 正本、`docs_mod/about_header_status.md` 移行済み)
 * [x] `AboutHeaderOptions` / `AboutHeaderStyle` と `AboutView` / `AboutWindow` / `aboutSheet` / `aboutPopover` への `headerOptions` 配線 (デフォルトは現行 `vertical` 互換、AHP-01 / AHP-08)
-* [x] ビルド番号表示 (`showBuildNumber`、`CFBundleVersion`、任意上書き) — フェーズ1
+* [x] ビルド番号表示 (`showBuildNumber`、`CFBundleVersion`、任意オーバーライト) — フェーズ1
 * [x] `classicHorizontal` レイアウトと `iconSideLength` (vertical: 64 / classic: 128) — フェーズ2
 * [x] `primaryLink`、accessory 画像、`supportIdentifier` — フェーズ3 (AHP-05〜07)
 * [x] 下段 License / Acknowledgements / `primaryLink` の狭幅 **縦積み** フォールバック (§8 #1)
@@ -205,6 +205,7 @@
 | 3.0.21 | `swift-deps` の **v 付き tag** 対応、§3.11.1、運用ドキュメント同期 |
 | 3.0.22 | `build-index-for-periphery`、`lint:swift` パイプライン、LICENSE 著作権行 |
 | 3.0.23 | `sync-package-lock-version`、`version:sync` で lock ルート版追随 |
+| 3.0.24 | `localization_spec`、README Generation Pipeline・翻訳ガイド、仕様のオーバーライト表記統一 |
 
 ## 進行中・短期 Backlog `{@status:s-backlog}`
 

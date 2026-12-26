@@ -478,7 +478,7 @@ S2J ライブラリ共通の **4ワークフロー** 構成 ([S2J Cozy Brew](htt
 | スクリプト | `scripts/build-release.sh` (`npm run build:release` / `build:release:clean`) |
 | スキーム | `S2JAboutWindow-macOS` |
 | 構成 | `Release` |
-| DerivedData | デフォルト `build/DerivedData` (環境変数 `DERIVED_DATA` で上書き可。`.gitignore` の `build/` に含む) |
+| DerivedData | デフォルト `build/DerivedData` (環境変数 `DERIVED_DATA` でオーバーライト可。`.gitignore` の `build/` に含む) |
 | 成果物 | `build/DerivedData/Build/Products/Release/S2JAboutWindow.framework` |
 | 署名 | `CODE_SIGNING_ALLOWED=NO` (`lint:build` と同様) |
 | 前処理 | `project.yml` があるとき `xcodegen generate` |
