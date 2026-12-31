@@ -2,6 +2,14 @@
 
 ## unreleased
 
+## 3.0.25 - 2026-12-31
+
+### Changed
+
+* `@s2j/docs-linter`: **^1.0.40** → **^1.0.44** (`package-lock.json` 再生成)
+* `README.md`: `Package.swift` 依存例を `from: "3.0.25"`
+* `package.json` / `package-lock.json` / `project.yml` / `docs/status.md`: **3.0.25**
+
 ## 3.0.24 - 2026-12-26
 
 ### Added
