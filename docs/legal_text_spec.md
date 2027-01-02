@@ -26,7 +26,7 @@ Issue: [#17](https://github.com/stein2nd/s2j-about-window/issues/17) (**完了**
 | 語彙 (仕様) | 意味 | 典型リソース |
 | --- | --- | --- |
 | **License** | 本アプリケーションに適用される、利用条件の全文 | `LICENSE`、`LICENSE.txt` |
-| **Acknowledgements** | 組込みサードパーティ成果物のクレジット | `ACKNOWLEDGEMENTS.md`、`ACKNOWLEDGEMENTS.txt` |
+| **Acknowledgements** | 組込みサードパーティ成果物のクレジット | `ACKNOWLEDGEMENTS.notice.json` (推奨)、`ACKNOWLEDGEMENTS.md`、`.txt` |
 | **バンドル同梱リーガルテキスト** | 上記いずれかを指す総称 (実装上の Document 種別で区別) |
 
 UI 語彙は [UX_VOCABULARY.md](https://github.com/stein2nd/xcode-common-specs/blob/main/docs/UX_VOCABULARY.md) に合わせ、画面見出しでは SwiftUI の型名を使いません。
@@ -44,7 +44,7 @@ UI 語彙は [UX_VOCABULARY.md](https://github.com/stein2nd/xcode-common-specs/b
 | LEG-03 | **Must** | 表示は縦スクロール可能とし、テキスト選択を有効にする ([UI_VIEWPORT.md](https://github.com/stein2nd/xcode-common-specs/blob/main/docs/UI_VIEWPORT.md) の Content Integrity)。 |
 | LEG-04 | **Must** | `AboutView` / `aboutSheet` / `aboutPopover` / macOS `AboutWindow.showAboutWindow` で、**同じオプション引数** により License / Acknowledgements を有効化できる (`contentType` は本文形式のみ。リーガル引数は従来どおり並列で指定)。 |
 | LEG-05 | **Should** | License 用ボタンラベルは macOS 慣習の **「License…」** (省略記号付き)。Acknowledgements は **「Acknowledgements」** (シートタイトルとそろえる)。 |
-| LEG-06 | **Should** | Acknowledgements のリソースが `.md` のとき、シート内で `MarkdownView` を使う (§6)。 |
+| LEG-06 | **Should** | Acknowledgements のリソースが `.md` または `notice.json` レンダ結果のとき、シート内で `MarkdownView` を使う (§6)。 |
 
 ### 2.2. 非機能要件 `{@legal_text_spec:s2-2}`
 
@@ -56,7 +56,7 @@ UI 語彙は [UX_VOCABULARY.md](https://github.com/stein2nd/xcode-common-specs/b
 
 ## 3. 設計方針 (COMMON_SPEC との整合) `{@legal_text_spec:s3}`
 
-* **責務分離**: ファイル I/O はアダプタ (`LegalTextLoader`)。プレーン長文は `LegalTextView`、Acknowledgements `.md` は `MarkdownView`。About へのボタン配置は `AboutView`。
+* **責務分離**: ファイル I/O はアダプタ (`LegalTextLoader`)。プレーン長文は `LegalTextView`、Acknowledgements `.md` / `notice.json` 由来 Markdown は `MarkdownView`。構造化 JSON の表示時整形は `NoticeMarkdownRenderer`。About へのボタン配置は `AboutView`。
 * **MVVM**: 既存の [architecture.md](./architecture.md) に従い、`AboutViewModel` はメタデータ、About 本文文字列、`contentType` のみ。シートの `isPresented` とロード結果は `AboutView` の `@State` で持つ (ViewModel を肥大化しない)。
 * **1ファイル1型**: `LegalTextView.swift`、`LegalTextLoader.swift` (短い場合は loader を View ファイルに `internal` 同居可。公開は View / Loader / 型のみ)。
 * **プラットフォーム (提示方法)**:
@@ -70,7 +70,7 @@ UI 語彙は [UX_VOCABULARY.md](https://github.com/stein2nd/xcode-common-specs/b
 
 ```swift
 /// License と Acknowledgements を区別する (ローカライズキー・デフォルトタイトル・表示分岐に使用)。
-public enum LegalTextKind: String, Sendable {
+public enum LegalTextKind: String, Sendable, CaseIterable, Identifiable {
     case license
     case acknowledgements
 }
@@ -92,7 +92,7 @@ public struct LegalTextView: View {
 ```
 
 公開型名: `LegalTextView` / `LegalTextContent` / `LegalTextKind` / `LegalTextLoader` / `LegalTextLoadResult`。  
-internal: **`LegalTextDocumentScene`** (本文 + `navigationTitle` + 条件付き Close)、**`LegalTextDocumentSheet`** (macOS 用 `NavigationStack` ラッパー + シート寸法)。Acknowledgements の `.md` 表示分岐には `LegalTextLoader.usesMarkdownRendering(kind:result:)` を使用。
+internal: **`LegalTextDocumentScene`** (本文 + `navigationTitle` + 条件付き Close; Acknowledgements で `NoticeDisplayLocale.resolve(hostBundle: resourceBundle, moduleBundle: Bundle.resourceBundle)` と `load(…, stringsBundle: resourceBundle)`; `.task(id:)` 再ロード)、**`LegalTextDocumentSheet`** (macOS シート)、**`NoticeDisplayLocale`** (`hostBundle` / `moduleBundle` 必須、デフォルト引数なし)。Markdown 分岐は `LegalTextLoader.usesMarkdownRendering(kind:result:)`。
 
 ### 4.2. 読み込み (アダプタ) `{@legal_text_spec:s4-2}`
 
@@ -106,23 +106,48 @@ public enum LegalTextLoader {
         bundle: Bundle,
         resourceName: String,
         kind: LegalTextKind,
-        preferredExtensions: [String]? = nil
+        preferredExtensions: [String]? = nil,
+        locale: Locale = .current,
+        stringsBundle: Bundle? = nil
     ) -> LegalTextLoadResult
 }
 ```
 
 `LegalTextLoadResult` は `content: LegalTextContent` と `resolvedFileExtension: String?` を保持します。
 
+### 4.2.1. Notice ペイロード (ADR-008) `{@legal_text_spec:s4-2-1}`
+
+```swift
+public struct NoticePayload: Codable, Sendable, Equatable {
+    public static let supportedSchemaVersion = 1
+    // schemaVersion, document, extractedLicenses, boilerplateArgs
+}
+// 付随: NoticePayloadDocument, NoticePackageRecord, NoticeExtractedLicense,
+// NoticeBoilerplateArgs, NoticeCompanyConfig (JSON は snake_case、Swift は camelCase + CodingKeys)
+
+public struct NoticeMarkdownRenderer: Sendable {
+    public init(stringsBundle: Bundle) // ホスト Bundle。`init()` はモジュール。ホスト→モジュールのフォールバックは renderer 内部
+    public init()
+    public func render(payload: NoticePayload, locale: Locale) -> String
+}
+```
+
+* **JSON 形式:** [S2J OSS Notice ADR-008](https://github.com/stein2nd/s2j-oss-notice/blob/main/docs/decisions/008-notice-runtime-l10n-payload.md) に追随。`schemaVersion` は **1のみ** 受理 (それ以外はデコード失敗→ `.md` 等にフォールバック)。`NoticeCompanyConfig` の JSON キー例: `copyright_holder` → Swift `copyrightHolder`。
+* **探索 (`acknowledgements`):** stem ごとに **`{name}.notice.json`** を最優先 (デコード成功時は表示時レンダラ)。次に従来の拡張子探索 (WP Help Tab と対称)。
+* **ロケール:** Acknowledgements (`notice.json`) は internal **`NoticeDisplayLocale.resolve(hostBundle:moduleBundle:)`** で `Locale.preferredLanguages` と、**ホストとモジュール双方の** `localizations` をマージした集合との交差で解決し、`load(…, locale:)` に渡す (macOS **システム設定 → アプリケーション → 言語** に追随)。License は `Locale.current`。`LegalTextDocumentScene` は `.task(id:)` に locale を含め再ロード。
+* **lookup:** `notice.*` は **ホスト `stringsBundle` (`resourceBundle`) を先**、未定義キーは **`Bundle.module`** にフォールバック。About は `load(…, stringsBundle: resourceBundle)`。省略 (`nil`) はモジュールのみ。
+* **テスト:** `NoticeEmbeddedCatalog` (internal) が `.strings` 欠落時の英日フォールバックを提供。
+
 **探索順 (デフォルト)**:
 
-`resourceName` が `ACKNOWLEDGEMENTS.md` のように拡張子付きのときは、最後の `.` で name / ext に分割して **1回** だけ読みます。
+`resourceName` が `ACKNOWLEDGEMENTS.md` のように拡張子付きのときは、最後の `.` で name / ext に分割して **1回** だけ読みます (ただし `acknowledgements` は上記のとおり先に `{name}.notice.json` を試す)。
 
 エンコーディング: **UTF-8** を試し、失敗したら **UTF-16**、それでも失敗なら `loadFailed` (黙って空にしない)。
 
 | kind | `resourceName` に `.` がないときの試行順 |
 | --- | --- |
 | `license` | `""` (拡張子なし) → `txt` |
-| `acknowledgements` | `md` → `txt` → `""` |
+| `acknowledgements` | (先行) `{name}.notice.json` レンダラ → `notice.json` / `md` / `txt` / `""` (ループ内で `notice.json` はレンダラのみ) |
 
 ### 4.3. About 統合 (既存 API の拡張) `{@legal_text_spec:s4-3}`
 
@@ -162,7 +187,7 @@ flowchart TD
 
 | 項目 | 仕様 |
 | --- | --- |
-| 分岐 | **License**: 常に `LegalTextView` (等幅プレーン)。**Acknowledgements**: ロードしたリソースの拡張子が `md` (大小無視) なら `MarkdownView`、それ以外は `LegalTextView` |
+| 分岐 | **License**: 常に `LegalTextView` (等幅プレーン)。**Acknowledgements**: 拡張子が `md` または `notice.json` (大小無視) なら `MarkdownView`、それ以外は `LegalTextView` |
 | `LegalTextView` レイアウト | `ScrollView` + `Text`、leading そろえ、`padding`、`.font(.system(.body, design: .monospaced))` |
 | 選択 | `.textSelection(.enabled)` |
 | Viewport | 表示先 (macOS シート / iOS push 画面) 内で縦スクロール必須。末尾まで到達可能 (UI_VIEWPORT) |
@@ -197,7 +222,9 @@ flowchart TD
 
 管理場所: 既存どおり `Sources/S2JAboutWindow/Resources/*.lproj/Localizable.strings` (将来 `.xcstrings` 移行は COMMON_SPEC に従う)。
 
-License / Acknowledgements **本文** をどこまで翻訳するか (GPL 英文維持、生成 `ACKNOWLEDGEMENTS.md` はそのまま表示、About への日本語前置きの切り出し) は [localization_spec.md](./localization_spec.md) を正本とします。
+License / Acknowledgements **本文** をどこまで翻訳するか (GPL 英文維持、`*.notice.json` のランタイム `notice.*`、レガシー `.md` の verbatim、About への日本語前置きの切り出し) は [localization_spec.md](./localization_spec.md) を正本とします。
+
+`notice.*` 論理キーはモジュール `en`/`ja` `Localizable.strings` に同梱。ホストは **同名キーを `resourceBundle` (`Bundle.main` 等) の `Localizable.strings`** に置いてボイラープレートをオーバーライド可能 (未設定キーはモジュールにフォールバック)。
 
 ## 6. MarkdownView との境界 `{@legal_text_spec:s6}`
 
@@ -206,7 +233,7 @@ About 本文から `[License](https://…)` を削除するかは **利用側の
 | 観点 | About 本文 (`MarkdownView`) | バンドル・リーガルテキスト |
 | --- | --- | --- |
 | 入力 | 呼び出し側が渡す短〜中文 | バンドル内ファイル |
-| 整形 | Markdown (段落・リスト) | License: 常にプレーン。Acknowledgements: `.md` のみ Markdown |
+| 整形 | Markdown (段落・リスト) | License: 常にプレーン。Acknowledgements: `.md` または `notice.json` レンダ結果は Markdown |
 | 典型長さ | 数 KB 以下 | 数十 KB (GPL 全文等) |
 | リンク | あり得る | Acknowledgements `.md` ではリンク可 (Markdown サブセット内) |
 
@@ -214,7 +241,7 @@ About 本文から `[License](https://…)` を削除するかは **利用側の
 
 実装は [Textual](https://github.com/gonzalezreal/textual) の `StructuredText` です。Acknowledgements は `.gitHub` スタイル、About 本文は `.default` です。利用側向けの同内容は [README](../README.md) の Markdown 節に記載します。
 
-onot 等が生成する **GFM 表**・見出し・コードフェンス付きライセンス全文を想定します。フェンス付きライセンス全文は `overflowMode(.wrap)` で折り返し表示します。オフライン Acknowledgements では **リモート画像** を書かないこと (Textual がネットワーク取得する場合がある)。
+OSS Notice / onot 等が生成する **GFM 表**・見出し・コードフェンス付きライセンス全文を想定します (`notice.json` レンダ結果を含む)。フェンス付きライセンス全文は `overflowMode(.wrap)` で折り返し表示します。オフライン Acknowledgements では **リモート画像** を書かないこと (Textual がネットワーク取得する場合がある)。
 
 | 区分 | 内容 |
 | --- | --- |
@@ -231,6 +258,8 @@ onot 等が生成する **GFM 表**・見出し・コードフェンス付きラ
 
 **3.0.x 追記**: Acknowledgements 内のフェンス付き長文は `MarkdownView` の `overflowMode(.wrap)` で折り返し (3.0.1)。iOS の License / Acknowledgements はネスト `.sheet` から **`navigationDestination` push** に変更 (3.0.17)。
 
+**ADR-008 (実装済み・タグ未リリース)**: `{name}.notice.json` を優先読み込み、`NoticeMarkdownRenderer` で `notice.*` をランタイム l10n してから `MarkdownView` 表示。索引は [docs_mod/008-notice-runtime-l10n.md](../docs_mod/008-notice-runtime-l10n.md)。
+
 **Backlog**: macOS 補助 `NSWindow` による License 表示。`LegalTextView` 専用の SnapshotTesting (About 全体は `AboutViewSnapshotTests` でカバー済み)。XCTest → Swift Testing の既存テスト全面移行 (別 Issue)。
 
 ## 8. テスト `{@legal_text_spec:s8}`
@@ -243,6 +272,9 @@ onot 等が生成する **GFM 表**・見出し・コードフェンス付きラ
 | 欠落リソース | **Swift Testing** | `loadFailed` |
 | 空ファイル | **Swift Testing** | `empty` |
 | 拡張子探索 | **Swift Testing** | `LICENSE` / `LICENSE.txt` |
+| `*.notice.json` 優先 | **Swift Testing** | `FixtureNotice*.notice.json`、`.md` 共存時は JSON 側 |
+| ホスト `notice.*` 上書き | **Swift Testing** | `load(…, stringsBundle: testBundle)` + テスト `en.lproj/Localizable.strings` |
+| `NoticeMarkdownRenderer` | **Swift Testing** | `notice.*` 文言・表見出しが locale で切り替わること |
 | `MarkdownView` 生成 | **XCTest** (既存) | `AboutViewTests` でビュー生成が継続 PASS |
 | `LegalTextView` UI | **SnapshotTesting** (Backlog) | Light / Dark。現状は `Preview Content/` / Canvas、`AboutViewSnapshotTests` の About 全体スナップショットで代替可 |
 
@@ -251,10 +283,21 @@ onot 等が生成する **GFM 表**・見出し・コードフェンス付きラ
 ホスト・アプリケーション:
 
 1. Xcode で `LICENSE` (拡張子なしまたは `.txt`) をターゲットに Copy Bundle Resources。
-2. 任意で `ACKNOWLEDGEMENTS.md` を同梱。
+2. 任意で Acknowledgements を同梱。**推奨**: ビルド生成の `{base}.notice.json`。**レガシー**: `ACKNOWLEDGEMENTS.md` のみ (§4.2.1)。任意でホスト `Localizable.strings` に `notice.*` を置きボイラープレートを上書き (未設定キーはパッケージ `en`/`ja`)。
 3. About 呼び出し:
 
 ```swift
+AboutView(
+    content: aboutMarkdown,
+    licenseResourceName: "LICENSE",
+    acknowledgementsResourceName: "ACKNOWLEDGEMENTS" // 拡張子なし → `{name}.notice.json` を優先
+)
+```
+
+`notice.json` を使うときは stem を `acknowledgementsResourceName` に渡します (例: `"ACKNOWLEDGEMENTS"` → `ACKNOWLEDGEMENTS.notice.json`)。`.md` のみ同梱の場合は従来どおり `"ACKNOWLEDGEMENTS.md"` でも可。
+
+```swift
+// レガシー (.md のみ)
 AboutView(
     content: aboutMarkdown,
     licenseResourceName: "LICENSE",
@@ -274,8 +317,10 @@ README / `SampleApp.swift` に同例を追記 (フェーズ2受け入れ)。
 | 空・欠落フォールバック | §5.1、§8 |
 | README / サンプル | §9、フェーズ2 |
 
-## 関連ドキュメント `{@legal_text_spec:s-h024}`
+## 関連ドキュメント `{@legal_text_spec:s-h025}`
 
-* [architecture.md](./architecture.md) — 予定ファイル・責務
+* [architecture.md](./architecture.md) — ファイル・責務 (`Notice*.swift` 含む)
+* [localization_spec.md](./localization_spec.md) — `notice.*` と本文の翻訳指針 §3.2
 * [specs.md](./specs.md) — 仕様の入口
+* [docs_mod/008-notice-runtime-l10n.md](../docs_mod/008-notice-runtime-l10n.md) — **ADR-008** 昇格索引
 * [docs_mod/status.md](../docs_mod/status.md) — Issue #17の決定事項

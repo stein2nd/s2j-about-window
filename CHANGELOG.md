@@ -2,6 +2,29 @@
 
 ## unreleased
 
+## 3.1.0 - 2027-01-02
+
+### Added
+
+* **ADR-008**: 公開 `NoticePayload` / `NoticeMarkdownRenderer`、internal `NoticeDisplayLocale` — `LegalTextLoader` が `{name}.notice.json` を優先し表示時 Markdown 化 (フォールバック `.md` / `.txt`)。
+* `notice.*` を `Bundle.module` の `en` / `ja` `Localizable.strings` に追加。
+* テスト: `NoticeMarkdownRendererTests`、`LegalTextLoaderTests` 拡張、フィクスチャ `FixtureNotice*.notice.json`、ホスト `notice.*` オーバーライト用 `Tests/.../en.lproj/Localizable.strings`。
+* `docs_mod/008-notice-runtime-l10n.md` と `docs_mod/archive/` — **ADR-008** 索引。
+
+### Changed
+
+* `LegalTextDocumentScene`: `NoticeDisplayLocale` + `.task(id:)` で Acknowledgements をアプリケーション言語変更時に再ロード。
+* `NoticeCompanyConfig`: JSON snake_case ↔ Swift camelCase (`CodingKeys`)。Notice 系ソースを SwiftLint / SwiftFormat 準拠に整理。
+* `LegalTextLoader.load(…, stringsBundle:)` と `NoticeMarkdownRenderer`: ホスト `resourceBundle` の `notice.*` を優先、未定義キーは `Bundle.module` にフォールバック。`NoticeDisplayLocale` はホストとモジュールの `localizations` を合わせて表示ロケールを決定。
+* 仕様: [`legal_text_spec.md`](docs/legal_text_spec.md) §4.2.1、[`localization_spec.md`](docs/localization_spec.md) §3.2、`architecture` / `SPEC` / `status` / `specs` / `README` を **ADR-008** に同期 (ホストオーバーライト・`NoticeDisplayLocale` の `localizations` 説明を含む)。
+* `scripts/apply-heading-tags.py`: `docs/**` / `docs_mod/**` を自動列挙 (`CHANGELOG.md` 除外)。
+* `README.md`: `Package.swift` 依存例を `from: "3.1.0"`
+* `package.json` / `package-lock.json` / `project.yml` / `docs/status.md`: **3.1.0** (`version:sync`)
+
+### Fixed
+
+* `NoticeDisplayLocale`: `resolve(hostBundle:moduleBundle:)` のフォールバック修正、`moduleBundle` を呼び出し側から明示 (コンパイルエラー解消)。`trailing_newline` (SwiftLint)。
+
 ## 3.0.25 - 2026-12-31
 
 ### Changed
@@ -15,7 +38,7 @@
 ### Added
 
 * `docs/localization_spec.md`: About / License / Acknowledgements のローカライズ・翻訳指針 (UI ラベルと本文、生成との分離、About 前置きの切り出し)。`docs_mod/localization_spec.md` は正本への索引
-* `README.md`: **Generation Pipeline** (ホスト CI での `ACKNOWLEDGEMENTS.md` 生成と本ライブラリの表示責務、Mermaid、Syft → Ack ツール表)。**Localization** 直下に About / License / Ack 向け翻訳ガイド
+* `README.md`: **Generation Pipeline** (ホスト CI での `ACKNOWLEDGEMENTS.md` 生成と本ライブラリの表示責務、Mermaid、Syft → Acknowledgements ツール表)。**Localization** 直下に About / License / Acknowledgements 向け翻訳ガイド
 
 ### Changed
 
@@ -29,7 +52,7 @@
 
 ### Added
 
-* `scripts/sync-package-lock-version.mjs`: `package-lock.json` ルートの `version` / `packages[""].version` を `package.json` に追随 (Syft / Ack 向け)
+* `scripts/sync-package-lock-version.mjs`: `package-lock.json` ルートの `version` / `packages[""].version` を `package.json` に追随 (Syft / Acknowledgements 向け)
 
 ### Changed
 

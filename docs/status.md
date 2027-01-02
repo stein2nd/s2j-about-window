@@ -1,13 +1,13 @@
 # S2J About Window - 実装状況
 
-最終更新: 2026-12-31 (リリース **3.0.25**)
+最終更新: 2027-01-02 (リリース **3.1.0**)
 
 ## 概要 `{@status:s-h001}`
 
 | 項目 | 内容 |
 | --- | --- |
 | パッケージ | [s2j-about-window](https://github.com/stein2nd/s2j-about-window) (Swift Package) |
-| リリース (npm / ドキュメント基準) | **3.0.25** |
+| リリース (npm / ドキュメント基準) | **3.1.0** |
 | SPM 最小 OS | [overview.md](./overview.md) (Package.swift 準拠) |
 | 主依存 (ランタイム) | [Textual](https://github.com/gonzalezreal/textual) `from: 0.5.0` |
 | テスト依存 (SPM) | [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) 1.19.7+、[ViewInspector](https://github.com/nalexn/ViewInspector) 0.10.5+ (`Package.swift` / `Package.resolved`) |
@@ -33,7 +33,8 @@
 | 要件・使用方法 | [SPEC.md](./SPEC.md) §2、§4、§6 |
 | 実装状況の詳細 | [SPEC.md](./SPEC.md) §10 (`{@spec:s10}`) |
 | Backlog | [SPEC.md](./SPEC.md) §11 (`{@spec:s11}`) |
-| バンドル License / Acknowledgements | [legal_text_spec.md](./legal_text_spec.md) (Issue [#17](https://github.com/stein2nd/s2j-about-window/issues/17) 完了) |
+| バンドル License / Acknowledgements | [legal_text_spec.md](./legal_text_spec.md) (Issue [#17](https://github.com/stein2nd/s2j-about-window/issues/17) 完了、ADR-008) |
+| ローカライズ・翻訳指針 | [localization_spec.md](./localization_spec.md) (`notice.*`、About 前置き) |
 | About ヘッダーパネル (classic / build / primary link) | [about_header_panel_spec.md](./about_header_panel_spec.md) (Issue [#18](https://github.com/stein2nd/s2j-about-window/issues/18) 完了・3.0.11、[**Cozy Brew**](https://github.com/stein2nd/s2j-cozy-brew) ホスト実証済み) |
 | CI / ローカルテスト / SPM、リリース運用 | [SPEC_CICD.md](./SPEC_CICD.md) (§3.9〜§3.12、`scripts/`) |
 | コード構成 | [architecture.md](./architecture.md) |
@@ -64,7 +65,7 @@
 | --- | --- | --- | --- |
 | 仕様 (`docs/`) | 確定 | 100 | [§仕様・ドキュメント](#status-spec-docs) (5/5) |
 | コア About (Must) | 実装済み | 100 | [§コア](#status-core) (8/8) |
-| バンドル License / Acknowledgements | 実装済み | 100 | [§リーガル](#status-legal) (5/5) |
+| バンドル License / Acknowledgements | 実装済み | 100 | [§リーガル](#status-legal) (7/7) |
 | プラットフォーム・ローカライズ | 実装済み | 100 | [§プラットフォーム](#status-platform) (4/4) |
 | CI、ユニットテスト・運用 | 実装済み | 100 | [§CI・単体](#status-quality-unit) (9/9) |
 | Snapshot / UI テスト | 実装済み | 100 | [§Snapshot と UI](#status-quality-ui) (2/2) |
@@ -74,7 +75,7 @@
 
 **Must 範囲 (上表の先頭5行):** **100%** — SPM ライブラリとしてホストに組込み可能な水準。
 
-**全体 (Should、Snapshot、Issue `#18`、CI 運用ツール含む):** チェックリスト **49項目中49項目** = **100%** (下表)。
+**全体 (Should、Snapshot、Issue `#18`、CI 運用ツール含む):** チェックリスト **51項目中51項目** = **100%** (下表)。
 
 ## 100% 完了条件チェックリスト `{@status:s100}`
 
@@ -83,7 +84,7 @@
 ### 仕様・ドキュメント `{@status:s-h008}`
 
 * [x] [specs.md](./specs.md) 索引とクイック参照
-* [x] [SPEC.md](./SPEC.md) / [architecture.md](./architecture.md) / [legal_text_spec.md](./legal_text_spec.md) / [SPEC_CICD.md](./SPEC_CICD.md) (§3.11.1、§3.12含む) が v3.0.x 実装と同期
+* [x] [SPEC.md](./SPEC.md) / [architecture.md](./architecture.md) / [legal_text_spec.md](./legal_text_spec.md) / [localization_spec.md](./localization_spec.md) / [SPEC_CICD.md](./SPEC_CICD.md) (§3.11.1、§3.12含む) が v3.0.x 実装と同期
 * [x] [docs/status.md](./status.md) による実装状況の入口
 * [x] GitHub Actions `Lint Docs` (`docs-lint.yml`)、`Swift Quality` (`swift-quality.yml` / `lint-swift`)
 * [x] 見出しタグ規約 v0.1と `npm run docs:heading-tags`
@@ -101,20 +102,22 @@
 * [x] `Package.swift` — Textual 依存、最小 OS ([overview.md](./overview.md))
 * [x] 公開 API、使用例 ([README.md](../README.md) §6)
 
-### バンドル License / Acknowledgements `{@status:s-license-acknowledgements}`
+### バンドル License / Acknowledgements {#status-legal} `{@status:s-license-acknowledgements-status-legal}`
 
 正本: [legal_text_spec.md](./legal_text_spec.md)、Issue [#17](https://github.com/stein2nd/s2j-about-window/issues/17)
 
 * [x] `LegalTextLoader` / `LegalTextLoadResult`
 * [x] `LegalTextView` と About フッター連携 (iOS: License / Acknowledgements は push、macOS: sheet — [legal_text_spec.md](./legal_text_spec.md) §5.2)
 * [x] リーガル Markdown — Textual `.gitHub` + `overflowMode(.wrap)` (v3.0.1)
-* [x] `LegalTextLoaderTests` (Swift Testing)
+* [x] **ADR-008** — `{name}.notice.json` 優先、`NoticePayload` / `NoticeMarkdownRenderer`、`notice.*` (`en` / `ja`) ランタイム l10n ([legal_text_spec.md](./legal_text_spec.md) §4.2.1)
+* [x] `NoticeDisplayLocale` + ホスト `stringsBundle` — アプリケーション言語、ホスト `notice.*` オーバーライドとモジュールフォールバック ([legal_text_spec.md](./legal_text_spec.md) §4.2.1)
+* [x] `LegalTextLoaderTests` / `NoticeMarkdownRendererTests` (Swift Testing、フィクスチャ `FixtureNotice*`、ホスト `notice.title` 上書き)
 * [x] ホスト実証 (例: Cozy Brew — Acknowledgements 表・長文表示)
 
 ### プラットフォーム・ローカライズ `{@status:s-h011}`
 
 * [x] 最小 OS ([overview.md](./overview.md))、`@available`、CI シミュレーター
-* [x] `en` / `ja` / `Base` の `Localizable.strings`
+* [x] `en` / `ja` / `Base` の `Localizable.strings` (About UI + `notice.*`)
 * [x] `#if os` 方針どおり macOS / iOS の責務分離 ([architecture.md](./architecture.md))
 * [x] `SampleApp` (macOS) と XcodeGen `project.yml`
 
@@ -130,7 +133,7 @@
 * [x] `npm run lint:swift` (SwiftLint / SwiftFormat / Periphery)
 * [x] Periphery — [`scripts/lint-periphery.sh`](../scripts/lint-periphery.sh) 経由 (Xcode toolchain 固定、§2.5.4)
 * [x] SPM 依存 — [`scripts/swift-deps.sh`](../scripts/swift-deps.sh) / `swift:ncu*` / `swift:install` (依存なしリポ、`v` 付き Git tag は §3.11.1)
-* [x] リリース補助 — `version:*` / `release:*` / `swift:pin-diff` と Cozy Brew 横展開スクリプト (§3.12、Ack なし)
+* [x] リリース補助 — `version:*` / `release:*` / `swift:pin-diff` と Cozy Brew 横展開スクリプト (§3.12、Acknowledgements なし)
 
 ### Snapshot と UI テスト {#status-quality-ui} `{@status:s-snapshot-ui-status-quality-ui}`
 
@@ -207,6 +210,7 @@
 | 3.0.23 | `sync-package-lock-version`、`version:sync` で lock ルート版追随 |
 | 3.0.24 | `localization_spec`、README Generation Pipeline、翻訳ガイド、仕様のオーバーライト表記統一 |
 | 3.0.25 | `@s2j/docs-linter` ^1.0.44、`package-lock.json` 再生成 |
+| 3.1.0 | **ADR-008** `*.notice.json` / `NoticeMarkdownRenderer` / ランタイム `notice.*` l10n、仕様・テスト同期 |
 
 ## 進行中・短期 Backlog `{@status:s-backlog}`
 

@@ -34,9 +34,23 @@ import Foundation
             bundle: Bundle,
             resourceName: String,
             kind: LegalTextKind,
-            preferredExtensions: [String]? = nil
+            preferredExtensions: [String]? = nil,
+            locale: Locale = .current,
+            stringsBundle: Bundle? = nil
         ) -> LegalTextLoadResult {
             let (name, explicitExtension) = splitResourceName(resourceName)
+
+            if kind == .acknowledgements,
+               let noticeResult = loadNoticePayloadIfPresent(
+                   bundle: bundle,
+                   resourceName: name,
+                   locale: locale,
+                   stringsBundle: stringsBundle
+               )
+            {
+                return noticeResult
+            }
+
             let extensionsToTry = extensionsToTry(
                 kind: kind,
                 explicitExtension: explicitExtension,
@@ -44,6 +58,9 @@ import Foundation
             )
 
             for fileExtension in extensionsToTry {
+                if fileExtension == "notice.json" {
+                    continue
+                }
                 guard let url = bundle.url(
                     forResource: name,
                     withExtension: fileExtension.nilIfEmpty
@@ -70,7 +87,37 @@ import Foundation
             else {
                 return false
             }
-            return result.resolvedFileExtension?.lowercased() == "md"
+            let ext = result.resolvedFileExtension?.lowercased()
+            return ext == "md" || ext == "notice.json"
+        }
+
+        private static func loadNoticePayloadIfPresent(
+            bundle: Bundle,
+            resourceName: String,
+            locale: Locale,
+            stringsBundle: Bundle?
+        ) -> LegalTextLoadResult? {
+            guard
+                let url = bundle.url(forResource: resourceName, withExtension: "notice.json"),
+                let data = try? Data(contentsOf: url)
+            else {
+                return nil
+            }
+            let decoder = JSONDecoder()
+            guard let payload = try? decoder.decode(NoticePayload.self, from: data) else {
+                return nil
+            }
+            let renderer = if let stringsBundle {
+                NoticeMarkdownRenderer(stringsBundle: stringsBundle)
+            } else {
+                NoticeMarkdownRenderer()
+            }
+            let markdown = renderer.render(payload: payload, locale: locale)
+            let content = contentFromText(markdown)
+            return LegalTextLoadResult(
+                content: content,
+                resolvedFileExtension: "notice.json"
+            )
         }
 
         private static func splitResourceName(_ resourceName: String) -> (name: String, explicitExtension: String?) {
@@ -103,7 +150,7 @@ import Foundation
             case .license:
                 return ["", "txt"]
             case .acknowledgements:
-                return ["md", "txt", ""]
+                return ["notice.json", "md", "txt", ""]
             }
         }
 

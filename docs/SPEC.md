@@ -16,7 +16,7 @@
 * 元リポジトリ: [DCOAboutWindow](https://github.com/DangerCove/DCOAboutWindow)
 * 目的: AppKit ベースの「About Window」を SwiftUI で再実装します
 * 対応 OS: macOS v15以上、iPadOS v18以上 (**3.0.0** 以降。[Textual](https://github.com/gonzalezreal/textual) 利用により最小 OS を引き上げ)
-* バンドル License / Acknowledgements: [legal_text_spec.md](./legal_text_spec.md) (Issue #17完了、2.0.13〜3.0.1)
+* バンドル License / Acknowledgements: [legal_text_spec.md](./legal_text_spec.md) (Issue #17完了、2.0.13〜3.0.1。ADR-008 `*.notice.json` 表示時レンダラ — 実装済み)
 
 ---
 
@@ -236,7 +236,7 @@
     * その他、ホスト・アプリケーションが指定する内容
 * ホスト・アプリケーションからは、下記のいずれかの手段で、「About ウィンドウ」への表示内容が渡されます。
     * Markdown 記法で記述されたテキスト情報 (✅100% 実装完了 - Textual `StructuredText` / `MarkdownView`)
-    * バンドル同梱 License / Acknowledgements (✅100% 実装完了 - `LegalTextLoader` / シート表示。仕様: [legal_text_spec.md](./legal_text_spec.md))
+    * バンドル同梱 License / Acknowledgements (✅100% 実装完了 - `LegalTextLoader` / `NoticeMarkdownRenderer` / シート表示。`*.notice.json` 優先 — [legal_text_spec.md](./legal_text_spec.md) §4.2.1)
     * JSON オブジェクト (✅ Should 実装完了 - `AboutContentFormat`)
     * RTF ドキュメント (✅ Should 実装完了 - `AboutContentFormat`)
 * ホスト・アプリケーションは、macOS アプリケーション (または iPadOS アプリケーション) を想定します。
@@ -292,8 +292,9 @@
 │　├─ AboutViewModel.swift  # ViewModel (app metadata、markdown) (✅100% 実装完了)
 │　├─ MarkdownView.swift  # Textual StructuredText (✅100% 実装完了)
 │　├─ AboutContentView.swift  # About 本文 Markdown / JSON / RTF、`AboutContentType` (✅100% 実装完了)
-│　├─ LegalTextLoader.swift  # バンドル License / Acknowledgements 読込 (✅100% 実装完了)
+│　├─ LegalTextLoader.swift  # バンドル License / Acknowledgements 読込 (`*.notice.json` 優先) (✅100% 実装完了)
 │　├─ LegalTextView.swift  # プレーン長文 + シート (✅100% 実装完了)
+│　├─ NoticePayload.swift / NoticeMarkdownRenderer.swift / NoticeDisplayLocale.swift  # ADR-008 notice レンダラ (✅100% 実装完了)
 │　├─ Extensions.swift  # iPadOS 向け拡張 (✅100% 実装完了)
 │　├─ PreviewContent.swift  # DEBUG: `Preview Content/` から Canvas 用 Markdown を読み込み (✅100% 実装完了)
 │　└┬─ Resources/  # リソースファイル
@@ -310,7 +311,8 @@
 │　├─ AboutSheetInspectorTests.swift (✅ iOS: ViewInspector + `aboutSheet`)
 │　├─ AboutContentFormatTests.swift (✅ Swift Testing: JSON / RTF / `AboutContentType`)
 │　├─ LegalTextLoaderTests.swift (✅ Swift Testing)
-│　├─ Resources/  # ローダー用フィクスチャ (.txt / .md)
+│　├─ NoticeMarkdownRendererTests.swift (✅ Swift Testing)
+│　├─ Resources/  # ローダー用フィクスチャ (.txt / .md / .notice.json)
 │　└─ __Snapshots__/AboutViewSnapshotTests/  # 参照 PNG (`testAboutViewSnapshot_light` 等)
 └── Preview Content/  # Xcode Canvas 用 Markdown (`AboutPreview.md` 等) (✅ 実装完了)
 ```
@@ -344,7 +346,7 @@
 * `AboutViewModel.swift` : ViewModel、`content` / `contentType` / `effectiveContentType`、メタデータ、Bundle 拡張 (✅100% 実装完了)
 * `AboutContentView.swift` : `AboutContentType` / `AboutContentFormat`、About 本文の Markdown / JSON / RTF (✅100% 実装完了)
 * `MarkdownView.swift` : Textual `StructuredText`、About `.default` / リーガル `.md` は `.gitHub` + 折り返し (✅100% 実装完了)
-* `LegalTextLoader.swift` / `LegalTextView.swift` : バンドル長文と About フッター連携 (✅100% 実装完了)
+* `LegalTextLoader.swift` / `LegalTextView.swift` / `NoticeMarkdownRenderer.swift` : バンドル長文・`*.notice.json` 表示時 Markdown 化と About フッター連携 (✅100% 実装完了)
 * `Extensions.swift` : iPadOS 向け `aboutSheet` / `aboutPopover`。`aboutSheet` は View 直下 `.sheet` + `aboutSheetNavigationChrome` (ViewInspector / CI `test-ios` 向け。v3.0.7〜3.0.9) (✅100% 実装完了)
 * `PreviewContent.swift` : `#if DEBUG` のみ。`SRCROOT` またはリポジトリ相対パスから `Preview Content/*.md` を読み込み (✅100% 実装完了)
 * `Preview Content/AboutPreview.md` / `MarkdownPreview.md` : Canvas 用サンプル本文 (✅100% 実装完了)
@@ -474,12 +476,12 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
     * Bundle 拡張: `displayName`、`version`、`copyright` プロパティを追加します。
   * **MarkdownView.swift**:
     * [Textual](https://github.com/gonzalezreal/textual) `StructuredText` による Markdown 描画。
-    * About 本文: `.structuredTextStyle(.default)`。バンドル Acknowledgements `.md`: `.legalDocument` で `.gitHub` + `overflowMode(.wrap)`。
+    * About 本文: `.structuredTextStyle(.default)`。バンドル Acknowledgements `.md` / `notice.json` レンダ結果: `.legalDocument` で `.gitHub` + `overflowMode(.wrap)`。
     * `ScrollView` + `.textual.textSelection(.enabled)`。
     * Xcode Preview 対応 (`MarkdownView_Previews` — `PreviewContent.markdown(named: "MarkdownPreview")`)
-  * **LegalTextLoader.swift** / **LegalTextView.swift**:
-    * ホスト `Bundle` から License / Acknowledgements を読み込み表示 (プレーンまたは `MarkdownView`)。**macOS**: `.sheet`。**iOS**: `AboutView` 上で `navigationDestination` push (ネスト `.sheet` なし。v3.0.17)。
-    * 詳細: [legal_text_spec.md](./legal_text_spec.md)。
+  * **LegalTextLoader.swift** / **LegalTextView.swift** / **NoticeMarkdownRenderer.swift** / **NoticeDisplayLocale.swift**:
+    * ホスト `Bundle` から License / Acknowledgements を読み込み。Acknowledgements は `{name}.notice.json` 優先、`load(…, stringsBundle: resourceBundle)` でホスト `notice.*` 上書き (未定義はモジュール)。`NoticeDisplayLocale` は `hostBundle` + `Bundle.resourceBundle` で表示ロケール決定。フォールバック `.md` 等。**macOS**: `.sheet`。**iOS**: push (v3.0.17)。
+    * 詳細: [legal_text_spec.md](./legal_text_spec.md) §4.2.1、[localization_spec.md](./localization_spec.md) §3.2。
   * **Extensions.swift**:
     * iPadOS 向け `aboutSheet()` / `aboutPopover()` 拡張機能。
     * `aboutSheet()`: `View` エクステンション内で `sheet(isPresented:)` を直接適用。シート本体は private `aboutSheetNavigationChrome(isPresented:about:)` (`NavigationView` + クロージャで渡した `AboutView` + iOS 閉じるツールバー)。カスタム `ViewModifier` で `.sheet` を包む方式は採用しない (ViewInspector 制約。v3.0.7)。ヘルパーは引数過多を避けるため `AboutView` をクロージャで受け取る (SwiftLint `function_parameter_count`。v3.0.9)。
@@ -506,7 +508,7 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
     * デフォルト Markdown コンテンツ (使用例、機能説明、ライセンス情報を含む)。
   * **Localizable.strings**:
     * 英語・日本語ローカライゼーション (Base、en、ja)。
-    * 文字列キー: `"About.Title"`、`"About.Close"`、`"About.NoDescription"`、`"About.Copyright"`、`"About.Version"`。
+    * 文字列キー: `"About.Title"`、`"About.Close"`、`"About.NoDescription"`、`"About.Copyright"`、`"About.Version"`、リーガル UI (`About.License.Button` 等)、**ADR-008** の `notice.*` (ボイラープレート — [legal_text_spec.md](./legal_text_spec.md) §5.3)。
     * `Bundle.module` 経由で `NSLocalizedString` を使用してロード。
 * UI/UX 機能
   * **ダークモード対応**:
@@ -524,7 +526,7 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
     * `AboutContentView.swift` / `AboutContentFormat` — JSON は整形表示、RTF は `AttributedString`、`.automatic` で判別不能時は Markdown (✅実装完了)。
     * 公開 `AboutContentType` — `AboutView` / `AboutWindow` / `aboutSheet` / `aboutPopover` の `contentType` 引数 (デフォルト `.automatic`)。
   * **バンドルリーガルテキスト**:
-    * `LegalTextLoader` / About フッター / シート表示 — 実装完了 (2.0.13〜3.0.1)。
+    * `LegalTextLoader` / About フッター / シート表示 — 実装完了 (2.0.13〜3.0.1)。`*.notice.json` + ランタイム `notice.*` — ADR-008 (実装済み)。
 * 開発体験 (Xcode Preview)
   * **Preview Content**:
     * リポジトリ直下 `Preview Content/` (`AboutPreview.md`、`MarkdownPreview.md`)。
@@ -541,7 +543,8 @@ CI/CD に関する詳細な仕様は、[SPEC_CICD.md](./SPEC_CICD.md) を参照�
     * ✅ `MarkdownView` / `AboutView` の作成テスト。
     * ✅ `AboutWindow` の作成・表示・閉じるテスト (macOS)。
   * **AboutViewSnapshotTests.swift** (XCTest + SnapshotTesting): **macOS のみ** (`swift test` / `test-macos`)。`testAboutViewSnapshot_light` / `testMarkdownViewSnapshot_light`、参照 `__Snapshots__/AboutViewSnapshotTests/*.png`。
-  * **LegalTextLoaderTests.swift** (Swift Testing): ローダー・拡張子探索・`usesMarkdownRendering` — ✅ 実装済み。
+  * **LegalTextLoaderTests.swift** (Swift Testing): ローダー・拡張子探索・`usesMarkdownRendering`・`notice.json` 優先 — ✅ 実装済み。
+  * **NoticeMarkdownRendererTests.swift** (Swift Testing): `notice.*` 展開 — ✅ 実装済み。
   * **AboutContentFormatTests.swift** (Swift Testing): JSON / RTF 判別と整形 — ✅ 実装済み。
   * **AboutSheetInspectorTests.swift** (iOS / XCTest + ViewInspector): `aboutSheet` 内の `AboutView` — ✅ 実装済み (`test-ios` / XcodeGen。`project.yml` で ViewInspector をリンク)。`Color.clear.aboutSheet(...)` ホストで `inspect().color().sheet()` → `find(AboutView.self)`。
 

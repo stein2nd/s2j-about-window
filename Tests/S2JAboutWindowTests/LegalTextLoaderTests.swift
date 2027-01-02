@@ -87,6 +87,55 @@ struct LegalTextLoaderTests {
         #expect(LegalTextLoader.usesMarkdownRendering(kind: .acknowledgements, result: result))
     }
 
+    @Test func `loads acknowledgements notice json`() {
+        let result = LegalTextLoader.load(
+            bundle: testBundle,
+            resourceName: "FixtureNoticePayload",
+            kind: .acknowledgements,
+            locale: Locale(identifier: "en")
+        )
+
+        if case let .plainText(text) = result.content {
+            #expect(text.contains("OSS Notice for About Window Fixture"))
+        } else {
+            Issue.record("Expected rendered notice markdown")
+        }
+        #expect(result.resolvedFileExtension == "notice.json")
+        #expect(LegalTextLoader.usesMarkdownRendering(kind: .acknowledgements, result: result))
+    }
+
+    @Test func `notice json uses host strings bundle override`() {
+        let result = LegalTextLoader.load(
+            bundle: testBundle,
+            resourceName: "FixtureNoticePayload",
+            kind: .acknowledgements,
+            locale: Locale(identifier: "en"),
+            stringsBundle: testBundle
+        )
+
+        if case let .plainText(text) = result.content {
+            #expect(text.contains("# Host override for About Window Fixture"))
+        } else {
+            Issue.record("Expected host-localized notice title")
+        }
+    }
+
+    @Test func `notice json takes precedence over markdown sibling`() {
+        let result = LegalTextLoader.load(
+            bundle: testBundle,
+            resourceName: "FixtureNoticePrefer",
+            kind: .acknowledgements,
+            locale: Locale(identifier: "en")
+        )
+
+        if case let .plainText(text) = result.content {
+            #expect(text.contains("Prefer Notice JSON"))
+            #expect(!text.contains("Legacy Markdown Only"))
+        } else {
+            Issue.record("Expected notice.json render")
+        }
+    }
+
     @Test func `license does not use markdown rendering`() {
         let result = LegalTextLoader.load(
             bundle: testBundle,

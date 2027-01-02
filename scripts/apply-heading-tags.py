@@ -19,25 +19,26 @@ VERSION_HEADING_RE = re.compile(r"^(\d+\.\d+\.\d+)\s*-\s*\d{4}-\d{2}-\d{2}$")
 EN_WORDS_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 MANUAL_SUFFIXES = frozenset({"heading-tags", "heading-tags-anchors", "quick-ref"})
 
-TARGETS = [
-    "docs/SPEC.md",
-    "docs/SPEC_CICD.md",
-    "docs/SPEC_STRUCTURE.md",
-    "docs/legal_text_spec.md",
-    "docs/about_header_panel_spec.md",
-    "docs/architecture.md",
-    "docs/overview.md",
-    "docs/specs.md",
-    "docs/status.md",
-    "docs_mod/status.md",
-    "docs_mod/specs.md",
-]
+
+def discover_targets(root: Path) -> list[str]:
+    """`docs_mod/**` と `docs/**` の Markdown (`CHANGELOG.md` は対象外)。"""
+    rels: list[str] = []
+    for sub in ("docs_mod", "docs"):
+        base = root / sub
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.md")):
+            if not path.is_file():
+                continue
+            rels.append(path.relative_to(root).as_posix())
+    return rels
 
 
 def doc_id_for(path: Path) -> str:
-    """拡張子を除いたファイル名（小文字）。"""
+    """拡張子を除いたファイル名（小文字）。`docs_mod/` 直下は `docs_mod_<stem>`。"""
     stem = path.stem.lower()
-    if path.parent.name == "docs_mod":
+    parts = path.parts
+    if "docs_mod" in parts:
         return f"docs_mod_{stem}"
     return stem
 
@@ -162,12 +163,13 @@ def process_file(path: Path, root: Path) -> int:
 
 def main() -> int:
     root = Path(__file__).resolve().parent.parent
+    targets = discover_targets(root)
+    if not targets:
+        print("skip: docs_mod / docs に対象 Markdown がありません", file=sys.stderr)
+        return 0
     total = 0
-    for rel in TARGETS:
+    for rel in targets:
         path = root / rel
-        if not path.is_file():
-            print(f"skip (missing): {rel}", file=sys.stderr)
-            continue
         n = process_file(path, root)
         total += n
         print(f"{rel}: {n} headings tagged")

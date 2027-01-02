@@ -62,6 +62,14 @@ import SwiftUI
         @Environment(\.dismiss) private var dismiss
         @State private var loadResult: LegalTextLoadResult?
 
+        /// Acknowledgements (`notice.json`) のボイラープレート l10n用 (アプリ単位の English 等)。
+        private var noticeLocale: Locale {
+            NoticeDisplayLocale.resolve(
+                hostBundle: resourceBundle,
+                moduleBundle: Bundle.resourceBundle
+            )
+        }
+
         var body: some View {
             Group {
                 if let loadResult {
@@ -85,16 +93,20 @@ import SwiftUI
                     }
                 }
                 .task(id: taskIdentity) {
+                    let locale = kind == .acknowledgements ? noticeLocale : Locale.current
                     loadResult = LegalTextLoader.load(
                         bundle: resourceBundle,
                         resourceName: resourceName,
-                        kind: kind
+                        kind: kind,
+                        locale: locale,
+                        stringsBundle: kind == .acknowledgements ? resourceBundle : nil
                     )
                 }
         }
 
         private var taskIdentity: String {
-            "\(kind.rawValue)-\(resourceName)-\(ObjectIdentifier(resourceBundle))"
+            let localeId = kind == .acknowledgements ? noticeLocale.identifier : Locale.current.identifier
+            return "\(kind.rawValue)-\(resourceName)-\(ObjectIdentifier(resourceBundle))-\(localeId)"
         }
 
         @ViewBuilder

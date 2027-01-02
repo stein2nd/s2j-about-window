@@ -12,3 +12,25 @@
 "About.LegalText.Title.Acknowledgements" = "謝辞";
 "About.LegalText.Empty" = "この文書は空です。";
 "About.LegalText.LoadFailed" = "アプリバンドルからこの文書をロードできませんでした。";
+
+/* oss-notice boilerplate (notice.*) — ADR-008 */
+"notice.title" = "%1$s 向け OSS 告知";
+"notice.generated" = "_生成日: %1$s_";
+"notice.intro" = "本製品には、以下に列挙するオープンソースソフトウェアのコンポーネントが含まれます。ライセンス全文は「ライセンス」セクションに記載しています。";
+"notice.copyright" = "著作権表示 © %1$s %2$s. 無断転載・複製を禁じます。";
+"notice.heading.components" = "コンポーネント";
+"notice.heading.licenses" = "ライセンス";
+"notice.heading.offer" = "ソースコードの提供";
+"notice.table.name" = "名前";
+"notice.table.version" = "バージョン";
+"notice.table.license" = "ライセンス";
+"notice.table.copyright" = "著作権";
+"notice.license.used_by" = "使用パッケージ: %1$s";
+"notice.license.heading_md" = "%1$s";
+"notice.license.empty" = "ライセンスエントリは生成されませんでした。";
+"notice.license.text_missing" = "(オフラインではライセンス条項を確認できません。)";
+"notice.offer.lead" = "本製品にはオープンソースソフトウェアが含まれます。適用されるライセンスで求められる場合、対応するソースコードを入手できます。";
+"notice.offer.source_url" = "ソースコードは %1$s で入手できます。";
+"notice.offer.contact" = "オープンソースのコンプライアンスに関するご質問は、%1$s までお問い合わせください。";
+"notice.offer.copyright" = "著作権表示 %1$s %2$s";
+"notice.generator" = "%1$s %2$s により生成しました。";

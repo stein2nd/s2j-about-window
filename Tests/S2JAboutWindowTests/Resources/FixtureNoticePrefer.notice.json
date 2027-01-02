@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "titleProductName": "Prefer Notice JSON",
+    "generatedAt": "2026-01-01T00:00:00.000Z",
+    "packages": [],
+    "warnings": [],
+    "company": null
+  },
+  "extractedLicenses": [],
+  "boilerplateArgs": {
+    "generatorCli": "s2j-oss-notice",
+    "generatorVersion": "0.1.1"
+  }
+}

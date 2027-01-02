@@ -525,7 +525,7 @@ upstream が `v` のみ・数値のみの tag を混在させていても、`swi
 
 ### 3.12. バージョン同期とリリース・マイルストーン (SPM ライブラリ) `{@spec_cicd:s3-12}`
 
-[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) の macOS アプリケーション向け `release:*` / `version:*` と同型です。本リポは **Ack パイプラインなし** (`ack.config.json` なし)、**`.xcodeproj` は Git 非追跡** (`*.xcodeproj` は `.gitignore`) の SPM ライブラリ向けに差分があります。
+[S2J Cozy Brew](https://github.com/stein2nd/s2j-cozy-brew) の macOS アプリケーション向け `release:*` / `version:*` と同型です。本リポは **Acknowledgements パイプラインなし** (`ack.config.json` なし)、**`.xcodeproj` は Git 非追跡** (`*.xcodeproj` は `.gitignore`) の SPM ライブラリ向けに差分があります。
 
 #### 3.12.1. バージョン同期 `{@spec_cicd:s3-12-1}`
 
@@ -560,8 +560,8 @@ upstream が `v` のみ・数値のみの tag を混在させていても、`swi
 | --- | --- | --- |
 | `npm run release:after-spm-update` | `after-spm-update` | `swift:ncu` → `xcode:generate` → `lint:build` → xcodeproj 正規化 |
 | `npm run release:before-release-build` | `before-release-build` | `version:check` → `swift:ncu` |
-| `npm run release:after-release-build` | `after-release-build` | (Ack スキップ) → `release:check-commit-paths` |
-| `npm run release:build-distribution` | `build-distribution` | `build:release` → (Ack スキップ) → commit 候補表示 |
+| `npm run release:after-release-build` | `after-release-build` | (Acknowledgements スキップ) → `release:check-commit-paths` |
+| `npm run release:build-distribution` | `build-distribution` | `build:release` → (Acknowledgements スキップ) → commit 候補表示 |
 | `npm run release:before-tag-push` | `before-tag-push` | `version:check` → `swift:ncu` → `lint:docs` → 追跡パスがクリーンであること |
 
 `upload-github-release` マイルストーンは **macOS .app 配布リポ専用** で、本リポの `package.json` には載せません。

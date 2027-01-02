@@ -21,6 +21,6 @@
 ## 関連ドキュメント `{@overview:s-h003}`
 
 * 仕様の入口・一覧: [specs.md](./specs.md)
-* ローカライズ・翻訳指針: [localization_spec.md](./localization_spec.md)
+* ローカライズ・翻訳指針 (`notice.*` 含む): [localization_spec.md](./localization_spec.md)
 * 要件、実装状況、Backlog: [SPEC.md](./SPEC.md)
 * CI/CD: [SPEC_CICD.md](./SPEC_CICD.md)

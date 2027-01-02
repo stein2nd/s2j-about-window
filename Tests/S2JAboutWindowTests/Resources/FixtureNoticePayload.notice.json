@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "document": {
+    "titleProductName": "About Window Fixture",
+    "generatedAt": "2026-01-01T00:00:00.000Z",
+    "packages": [
+      {
+        "name": "example-pkg",
+        "version": "1.0.0",
+        "licenseSpdx": "MIT",
+        "copyright": "Copyright Example"
+      }
+    ],
+    "warnings": [],
+    "company": null
+  },
+  "extractedLicenses": [
+    {
+      "licenseId": "MIT",
+      "name": "MIT License",
+      "extractText": "Permission is hereby granted."
+    }
+  ],
+  "boilerplateArgs": {
+    "generatorCli": "s2j-oss-notice",
+    "generatorVersion": "0.1.1"
+  }
+}

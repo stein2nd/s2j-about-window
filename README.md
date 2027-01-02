@@ -24,16 +24,16 @@ S2J About Window は、macOS および iPadOS アプリケーション向けの�
 * **Cross-platform**: macOS v15.0+ / iOS v18.0+. macOS uses `AboutWindow` (`NSWindow`), while iPadOS uses `aboutSheet` / `aboutPopover`
 * **SwiftUI Native**: `AboutView` / `AboutViewModel`, Markdown via Textual, and `AboutContentView` for the body text
 * **Content Formats**: Markdown (Textual), JSON (formatted display), RTF (`AttributedString`). Public `AboutContentType` (`.automatic` / `.markdown` / `.json` / `.rtf`)
-* **Bundled License / Acknowledgments**: `licenseResourceName` / `acknowledgementsResourceName`; `.md` files use `MarkdownView` (GFM tables and code wrapping)
-* **Localization**: English and Japanese (`Localizable.strings`; default `AboutDefault.md`)
+* **Bundled License / Acknowledgments**: `licenseResourceName` / `acknowledgementsResourceName`; `{name}.notice.json` takes precedence (ADR-008, runtime `notice.*`); legacy `.md` files use `MarkdownView` (GFM tables and code wrapping)
+* **Localization**: English and Japanese (`Localizable.strings`, default `AboutDefault.md`)
 * **Dark Mode**: Adapts to the system background color
-* **Quality**: XCTest / Swift Testing, macOS snapshots, and ViewInspector for iOS (`aboutSheet`). CI: GitHub Actions `Lint Docs` / `Swift Quality` / `Swift Test` (see PNG: `Record UI Snapshots`)
+* **Quality**: XCTest / Swift Testing, macOS snapshots, iOS uses ViewInspector (`aboutSheet`). CI: GitHub Actions `Lint Docs` / `Swift Quality` / `Swift Test` (see PNG: `Record UI Snapshots`)
  -->
 
 * **クロス・プラットフォーム**: macOS v15.0+ / iOS v18.0+。macOS は `AboutWindow` (`NSWindow`)、iPadOS は `aboutSheet` / `aboutPopover`
 * **SwiftUI ネイティブ**: `AboutView` / `AboutViewModel`、Textual による Markdown、本文は `AboutContentView`
 * **コンテンツ形式**: Markdown (Textual)、JSON (整形表示)、RTF (`AttributedString`)。公開 `AboutContentType` (`.automatic` / `.markdown` / `.json` / `.rtf`)
-* **バンドル License / Acknowledgements**: `licenseResourceName` / `acknowledgementsResourceName`、`.md` は `MarkdownView` (GFM 表・コード折り返し)
+* **バンドル License / Acknowledgements**: `licenseResourceName` / `acknowledgementsResourceName`、`{name}.notice.json` 優先 (ADR-008、ランタイム `notice.*`)、レガシー `.md` は `MarkdownView` (GFM 表・コード折り返し)
 * **ローカライズ**: 英語・日本語 (`Localizable.strings`、デフォルト `AboutDefault.md`)
 * **ダークモード**: システム背景色に追従
 * **品質**: XCTest / Swift Testing、macOS スナップショット、iOS は ViewInspector (`aboutSheet`)。CI: GitHub Actions `Lint Docs` / `Swift Quality` / `Swift Test` (参照 PNG: `Record UI Snapshots`)
@@ -74,7 +74,7 @@ Add the following to your `Package.swift` file.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.0.25")
+    .package(url: "https://github.com/stein2nd/s2j-about-window.git", from: "3.1.0")
 ]
 ```
 
@@ -251,10 +251,10 @@ AboutView(content: rtf, contentType: .rtf)
 ## Generation Pipeline
 
 <!-- 
-The **pre-generated `ACKNOWLEDGEMENTS.md`** referenced by `acknowledgementsResourceName` is created during the host app's **CI/build** process. This library (`S2JAboutWindow`) does not execute the generation chain; it simply **displays the Markdown included in the App Bundle from the About screen** ([`docs/legal_text_spec.md`](docs/legal_text_spec.md) §1.2, [`docs/localization_spec.md`](docs/localization_spec.md) §1).
+The **generated artifacts** (`ACKNOWLEDGEMENTS.notice.json` and/or `ACKNOWLEDGEMENTS.md`) referred to by `acknowledgementsResourceName` are created during the host application's **CI/build** process. This library does not execute the generation chain; **`*.notice.json` files are converted to Markdown with runtime l10n using `notice.*` when displayed**, if only `.md` files are present, the bundled Markdown is displayed as-is from the "About" page ([`docs/legal_text_spec.md`](docs/legal_text_spec.md) §4.2.1, [`docs/localization_spec.md`](docs/localization_spec.md) §1).
  -->
 
-`acknowledgementsResourceName` で指す **生成済み `ACKNOWLEDGEMENTS.md`** は、ホストアプリの **CI / ビルド** で作ります。本ライブラリ (`S2JAboutWindow`) は生成チェーンを実行せず、**App Bundle に同梱された Markdown を About から表示する** だけです ([`docs/legal_text_spec.md`](docs/legal_text_spec.md) §1.2、[`docs/localization_spec.md`](docs/localization_spec.md) §1)。
+`acknowledgementsResourceName` で指す **生成成果物** (`ACKNOWLEDGEMENTS.notice.json` および/または `ACKNOWLEDGEMENTS.md`) は、ホストアプリケーションの **CI / ビルド** で作ります。本ライブラリは生成チェーンを実行せず、**`*.notice.json` は表示時に `notice.*` でランタイム l10n して Markdown 化**、`.md` のみの場合はバンドル Markdown をそのまま About から表示します ([`docs/legal_text_spec.md`](docs/legal_text_spec.md) §4.2.1、[`docs/localization_spec.md`](docs/localization_spec.md) §1)。
 
 ```mermaid
 flowchart LR
@@ -263,13 +263,17 @@ flowchart LR
     feluda["Feluda (optional)"]
     notice["S2J OSS Notice"]
     ackgen["S2J Acknowledgements"]
-    artifact["ACKNOWLEDGEMENTS.md"]
-    syft --> feluda --> notice --> ackgen --> artifact
+    artifactJson["ACKNOWLEDGEMENTS.notice.json"]
+    artifactMd["ACKNOWLEDGEMENTS.md (optional)"]
+    syft --> feluda --> notice --> ackgen --> artifactJson
+    ackgen -.-> artifactMd
   end
   subgraph display["This Library (View Only)"]
     bundle["Copy Bundle Resources"]
+    renderer["NoticeMarkdownRenderer + notice.*"]
     about["AboutView / LegalText*"]
-    artifact -->|"acknowledgementsResourceName"| bundle --> about
+    artifactJson -->|"prefer .notice.json"| bundle --> renderer --> about
+    artifactMd -->|"fallback .md"| bundle --> about
   end
 ```
 
@@ -283,9 +287,9 @@ License 全文は生成パイプラインの対象外です。リポジトリの
 | Level | Tool | Notes |
 | --- | --- | --- |
 | 1 | [Syft (S2J fork)](https://github.com/stein2nd/syft/tree/s2j/gpl-appendix-copyright-marker) | SBOM / Dependency Scan |
-| 2 | [Feluda](https://github.com/anistark/feluda) | **Optional** (Can be omitted based on host policy) |
+| 2 | [Feluda](https://github.com/anistark/feluda) | **Optional** (May be omitted based on host policy) |
 | 3 | [S2J OSS Notice](https://github.com/stein2nd/s2j-oss-notice) | Notice formatting |
-| 4 | [S2J Acknowledgements](https://github.com/stein2nd/s2j-acknowledgements) | `ACKNOWLEDGEMENTS.md` output |
+| 4 | [S2J Acknowledgements](https://github.com/stein2nd/s2j-acknowledgements) | `*.notice.json` (recommended) / `.md` |
  -->
 
 | 段 | ツール | 備考 |
@@ -293,7 +297,7 @@ License 全文は生成パイプラインの対象外です。リポジトリの
 | 1 | [Syft (S2J fork)](https://github.com/stein2nd/syft/tree/s2j/gpl-appendix-copyright-marker) | SBOM / 依存スキャン |
 | 2 | [Feluda](https://github.com/anistark/feluda) | **任意** (ホスト方針で省略可) |
 | 3 | [S2J OSS Notice](https://github.com/stein2nd/s2j-oss-notice) | Notice 整形 |
-| 4 | [S2J Acknowledgements](https://github.com/stein2nd/s2j-acknowledgements) | `ACKNOWLEDGEMENTS.md` 出力 |
+| 4 | [S2J Acknowledgements](https://github.com/stein2nd/s2j-acknowledgements) | `*.notice.json` (推奨) / `.md` |
 
 ## Localization
 
@@ -315,16 +319,16 @@ You can add your own localization by including a `Localizable.strings` file in t
 ### Translation Guidelines for About / License / Acknowledgements
 
 <!-- 
-* **UI labels** (License… / Acknowledgements buttons, sheet and push headers): **Translation recommended** in `Localizable.strings` (this package includes `en` and `ja`). On macOS, it is customary to label the License button as **“License…”** (with an ellipsis).
-* **License text** (`LICENSE`, etc.): **Leave as is in English** (GPL original text; do not replace with unofficial translations).
-* **Acknowledgments text** (`ACKNOWLEDGEMENTS.md`, etc.): **Leave the generated output as is** (maintain English and mixed languages).
-* **About text**: The host **may translate this for each locale** (or use the original English text). Japanese explanations for the Acknowledgments tab should be included as a **preface at the end of the About section**; do not modify the generated files.
+* **UI Labels** (License… / Acknowledgements buttons, sheets, and push headers): **Translation recommended** in `Localizable.strings` (this package includes `en` and `ja`). On macOS, it is customary to label the License button as **"License…"** (with an ellipsis).
+* **License Text** (`LICENSE`, etc.): **Leave as is in English** (GPL original text; do not replace with unofficial translations).
+* **Acknowledgments** (`*.notice.json`): Boilerplate uses **`notice.*`** (package `en`/`ja`, overridable in host `Localizable.strings` on `resourceBundle`). **Tables, license text, and copyright lines stay verbatim.** **`.md` only**: verbatim. 
+* **"About" body text**: The host **may translate this for each locale**. If an explanation of the acknowledgments is required in **`.md` files only**, **include a preface at the end of the "About" section** (do not modify the generated files).
  -->
 
 * **UI ラベル** (License… / Acknowledgements ボタン、シート、push 見出し): `Localizable.strings` で **翻訳推奨** (本パッケージは `en` / `ja` 同梱)。macOS では License ボタンは **「License…」** (省略記号付き) が慣習です。
 * **License 本文** (`LICENSE` 等): **英文のまま** (GPL 正本。非公式翻訳に差し替えない)。
-* **Acknowledgements 本文** (`ACKNOWLEDGEMENTS.md` 等): **生成成果物をそのまま** (英語・混在を維持)。
-* **About 本文**: ホストが **ロケールごとに翻訳してよい** (あるいは英文正本)。謝辞タブ向けの日本語説明は **About 末尾に前置き** として載せ、生成ファイルは触らない。
+* **Acknowledgements** (`*.notice.json`): 見出し・案内文は **`notice.*` のランタイム l10n** (本パッケージ `en` / `ja`、ホスト `resourceBundle` の同名キーでオーバーライド可)。**表、ライセンス全文、Copyright は原文のまま**。**`.md` のみ** は verbatim。
+* **About 本文**: ホストが **ロケールごとに翻訳してよい**。`.md` のみで謝辞説明が必要なときは **About 末尾に前置き** (生成ファイルは触らない)。
 
 <!-- 
 Details and example images: [`docs/localization_spec.md`](./docs/localization_spec.md).
